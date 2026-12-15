@@ -2,6 +2,20 @@
 
 本项目遵循 [Semantic Versioning 2.0.0](https://semver.org/) 与 [Keep a Changelog](https://keepachangelog.com/) 规范。
 
+## [2.0.1] - 2026-12-15
+
+### Added
+- feat(ops): add /health endpoint, graceful shutdown, trust proxy and docker-compose DB config (`0d51a15`)
+
+### Fixed
+- fix(security): sanitize DB identifiers, confine template paths and guard URI decoding (`eee3ea6`)
+
+### Changed
+- perf(session): skip empty session persistence, use async writes and bounded memory cache (`4cf4ee8`)
+
+### Docs
+- docs(license): add MIT LICENSE file (`bfe6bc0`)
+
 ## [2.0.0] - 2026-12-15
 
 ### Added
