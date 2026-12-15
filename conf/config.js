@@ -1,0 +1,51 @@
+/**
+ * 唯一CMS (WeiyiCMS) 核心配置文件
+ */
+const path = require('path');
+const pkg = require('../package.json');
+
+module.exports = {
+  appName: '唯一CMS (WeiyiCMS)',
+  version: pkg.version,
+  port: parseInt(process.env.PORT || '3000', 10),
+  host: process.env.HOST || '0.0.0.0',
+  domain: process.env.DOMAIN || 'http://127.0.0.1:3000',
+
+  db: {
+    host: process.env.DB_HOST || '127.0.0.1',
+    port: parseInt(process.env.DB_PORT || '3306', 10),
+    database: process.env.DB_NAME || 'weiyicms',
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '123456',
+    prefix: process.env.DB_PREFIX || 'jz_',
+    connectionLimit: 20,
+    charset: 'utf8mb4'
+  },
+
+  redis: {
+    enabled: false,
+    host: '127.0.0.1',
+    port: 6379,
+    auth: null,
+    expire: 1800
+  },
+
+  APP_DEBUG: false,
+  // 后台安全入口配置：可自定义为任意路径（如 'manage'、'admin_sec'、'weiyi-admin' 等），杜绝 /admin 弱入口爆破
+  admin_path: process.env.ADMIN_PATH || 'manage',
+  // 是否保留 /admin 快捷别名访问
+  allow_admin_alias: true,
+  File_TXT: '.html',
+  File_TXT_HIDE: false,
+  CLASS_HIDE_SLASH: false,
+  SessionTime: 7200,
+
+  paths: {
+    root: path.resolve(__dirname, '..'),
+    static: path.resolve(__dirname, '../static'),
+    cache: path.resolve(__dirname, '../cache'),
+    backup: path.resolve(__dirname, '../backup'),
+    adminTpl: path.resolve(__dirname, '../app/admin/t/tpl'),
+    homeTplBase: path.resolve(__dirname, '../static')
+  }
+};

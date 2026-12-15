@@ -1,0 +1,26 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+{include="banner"}
+
+<main class="m-main m-section-space">
+  <div class="m-container m-container-sm">
+    <div class="m-faq-list">
+      {zfc:loop table="article" tid="$type['id']" isshow="1" orderby="orders desc,id asc" as="v"}
+      <div class="m-faq-item {if($v_n==1)}active{/if}">
+        <button type="button" class="m-faq-question" onclick="toggleFaq(this)">
+          <span class="m-faq-q-title"><span class="m-faq-idx">0{$v_n}</span> {$v['title']}</span>
+          <svg class="m-faq-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="m-faq-answer">
+          <div class="m-faq-answer-inner">
+            {$v['body']}
+          </div>
+        </div>
+      </div>
+      {/zfc:loop}
+    </div>
+  </div>
+</main>
+
+{include="footer"}

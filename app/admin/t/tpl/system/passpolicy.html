@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	{include="style"}
+	<style>
+		.pp-hero{
+			background:linear-gradient(135deg,#243b55 0%,#41295a 100%);
+			color:#fff;border-radius:8px;padding:22px 26px;margin-bottom:18px;
+		}
+		.pp-hero h2{margin:0 0 8px;font-size:19px;font-weight:600;}
+		.pp-hero p{margin:0;font-size:13px;line-height:1.8;opacity:.92;}
+		.pp-card{
+			background:#fff;border:1px solid #e6e6e6;border-radius:6px;
+			padding:18px 20px;margin-bottom:14px;
+		}
+		.pp-card__title{
+			font-size:15px;font-weight:600;margin-bottom:4px;
+			display:flex;align-items:center;gap:8px;
+		}
+		.pp-card__desc{font-size:12px;color:#888;line-height:1.8;margin-bottom:14px;}
+		.pp-row{
+			display:flex;align-items:center;justify-content:space-between;
+			gap:16px;padding:9px 0;border-bottom:1px dashed #f0f0f0;
+		}
+		.pp-row:last-child{border-bottom:none;}
+		.pp-row__label{font-size:13px;color:#333;flex:1;}
+		.pp-row__label small{display:block;font-size:11px;color:#999;margin-top:2px;line-height:1.6;}
+		.pp-row__ctrl{flex:none;width:190px;}
+		.pp-hint{
+			background:#fff8e6;border-left:3px solid #e6a23c;padding:10px 14px;
+			font-size:12px;color:#8a6d3b;line-height:1.9;border-radius:3px;margin-bottom:14px;
+		}
+		.pp-hint--info{
+			background:#f0f9eb;border-left-color:#52c41a;color:#5a7184;
+		}
+		.pp-rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+		.pp-rule{
+			font-size:12px;padding:3px 10px;border-radius:12px;
+			background:#f0f4fa;color:#5a7184;border:1px solid #e4e9f2;
+		}
+		.pp-rule.on{background:#f0f9eb;color:#389e0d;border-color:#b7eb8f;}
+		.pp-rule.off{background:#f5f5f5;color:#999;border-color:#e8e8e8;text-decoration:line-through;}
+	</style>
+</head>
+<body>
+<div class="x-nav">
+	<span class="layui-breadcrumb">
+		<a><cite>{fun JZLANG('首页')}</cite></a>
+		<a><cite>{fun JZLANG('安全设置')}</cite></a>
+		<a><cite>{fun JZLANG('密码复杂度策略')}</cite></a>
+	</span>
+</div>
+
+<div class="x-body layui-anim layui-anim-up">
+
+	<div class="pp-hero">
+		<h2>后台密码复杂度策略</h2>
+		<p>
+			控制后台账号（管理员、编辑等）设置与修改密码时的复杂度要求。
+			校验在<b>服务端强制执行</b>，同时在输入框提供实时强度提示。
+		</p>
+	</div>
+
+	<div class="pp-hint">
+		<strong>说明：</strong>本策略只影响<strong>新设置或修改</strong>的密码，
+		不会改动数据库中已存在的密码，也<strong>不改变密码的存储格式</strong>。
+		存量账号可正常登录，直到管理员主动改密时才按新规则校验。
+	</div>
+
+	<form class="layui-form layui-form-pane" id="ppForm">
+
+		<div class="pp-card">
+			<div class="pp-card__title">总开关</div>
+			<div class="pp-card__desc">关闭后不再做任何复杂度校验（弱密码也可设置）。建议保持开启。</div>
+			<div class="pp-row">
+				<div class="pp-row__label">启用密码复杂度校验</div>
+				<div class="pp-row__ctrl">
+					<input type="checkbox" name="enabled" value="1" lay-skin="switch" lay-filter="enabled"
+						{if($policy['enabled']==1)}checked{/if}>
+				</div>
+			</div>
+		</div>
+
+		<div class="pp-card">
+			<div class="pp-card__title">长度限制</div>
+			<div class="pp-card__desc">密码长度必须在区间内。中文按 1 个字符计。</div>
+			<div class="pp-row">
+				<div class="pp-row__label">最小长度<small>低于该长度一律拒绝</small></div>
+				<div class="pp-row__ctrl">
+					<input type="number" name="min_length" class="layui-input" min="4" max="64" value="{$policy['min_length']}">
+				</div>
+			</div>
+			<div class="pp-row">
+				<div class="pp-row__label">最大长度<small>防止超长输入拖慢校验</small></div>
+				<div class="pp-row__ctrl">
+					<input type="number" name="max_length" class="layui-input" min="8" max="256" value="{$policy['max_length']}">
+				</div>
+			</div>
+		</div>
+
+		<div class="pp-card">
+			<div class="pp-card__title">字符类型要求</div>
+			<div class="pp-card__desc">勾选的类型，密码中必须至少包含一种。全部不勾选则只校验长度与弱密码。</div>
+			<div class="pp-row">
+				<div class="pp-row__label">必须包含数字<small>0-9</small></div>
+				<div class="pp-row__ctrl">
+					<input type="checkbox" name="need_digit" value="1" lay-skin="switch" lay-filter="need_digit"
+						{if($policy['need_digit']==1)}checked{/if}>
+				</div>
+			</div>
+			<div class="pp-row">
+				<div class="pp-row__label">必须包含小写字母<small>a-z</small></div>
+				<div class="pp-row__ctrl">
+					<input type="checkbox" name="need_lower" value="1" lay-skin="switch" lay-filter="need_lower"
+						{if($policy['need_lower']==1)}checked{/if}>
+				</div>
+			</div>
+			<div class="pp-row">
+				<div class="pp-row__label">必须包含大写字母<small>A-Z</small></div>
+				<div class="pp-row__ctrl">
+					<input type="checkbox" name="need_upper" value="1" lay-skin="switch" lay-filter="need_upper"
+						{if($policy['need_upper']==1)}checked{/if}>
+				</div>
+			</div>
+			<div class="pp-row">
+				<div class="pp-row__label">必须包含特殊字符<small>如 ! @ # $ % ^ & * - _ 等（中文标点也算）</small></div>
+				<div class="pp-row__ctrl">
+					<input type="checkbox" name="need_symbol" value="1" lay-skin="switch" lay-filter="need_symbol"
+						{if($policy['need_symbol']==1)}checked{/if}>
+				</div>
+			</div>
+		</div>
+
+		<div class="pp-card">
+			<div class="pp-card__title">弱密码限制</div>
+			<div class="pp-card__desc">用于拦截「形式上达标但实际很弱」的密码。</div>
+			<div class="pp-row">
+				<div class="pp-row__label">禁止常见弱密码<small>内置黑名单：123456 / admin / password / qwerty / 5201314 等，含纯数字、纯字母、连续序列等模式</small></div>
+				<div class="pp-row__ctrl">
+					<input type="checkbox" name="forbid_common" value="1" lay-skin="switch" lay-filter="forbid_common"
+						{if($policy['forbid_common']==1)}checked{/if}>
+				</div>
+			</div>
+			<div class="pp-row">
+				<div class="pp-row__label">禁止与账号信息相似<small>拒绝「密码 = 用户名」「密码包含用户名/手机号/邮箱」等模式</small></div>
+				<div class="pp-row__ctrl">
+					<input type="checkbox" name="forbid_similar" value="1" lay-skin="switch" lay-filter="forbid_similar"
+						{if($policy['forbid_similar']==1)}checked{/if}>
+				</div>
+			</div>
+			<div class="pp-row">
+				<div class="pp-row__label">禁止连续重复字符<small>如 aaaa、1111 这类 4 个及以上连续相同字符</small></div>
+				<div class="pp-row__ctrl">
+					<input type="checkbox" name="forbid_repeat" value="1" lay-skin="switch" lay-filter="forbid_repeat"
+						{if($policy['forbid_repeat']==1)}checked{/if}>
+				</div>
+			</div>
+		</div>
+
+		<div class="pp-card">
+			<div class="pp-card__title">当前生效规则</div>
+			<div class="pp-card__desc">保存前可对照查看，避免误配导致全员无法改密。</div>
+			<div class="pp-rules" id="ppRules"></div>
+			<div style="margin-top:14px;">
+				<button class="layui-btn layui-btn-normal" lay-submit lay-filter="save" id="ppSave">
+					<i class="layui-icon layui-icon-ok"></i> 保存策略
+				</button>
+				<button class="layui-btn layui-btn-primary" type="button" id="ppReset">
+					<i class="layui-icon layui-icon-refresh"></i> 恢复默认
+				</button>
+				<a class="layui-btn layui-btn-primary" href="{fun U('Passpolicy/selftest')}">
+					<i class="layui-icon layui-icon-console"></i> 弱密码自测
+				</a>
+			</div>
+		</div>
+
+	</form>
+
+</div>
+
+<script>
+layui.use(['jquery','layer','form'], function(){
+	var $ = layui.jquery, layer = layui.layer, form = layui.form;
+	var U_SAVE = "{fun U('Passpolicy/save')}";
+	var U_STRENGTH = "{fun U('Passpolicy/strength')}";
+	var TOKEN = "{$_SESSION['token']}";
+
+	// 默认值（用于「恢复默认」）
+	var DEFAULTS = {
+		enabled:1, min_length:8, max_length:64,
+		need_digit:1, need_lower:1, need_upper:1, need_symbol:1,
+		forbid_common:1, forbid_similar:1, forbid_repeat:1
+	};
+
+	// 收集当前表单值
+	function collect(){
+		var d = {};
+		$('#ppForm [name]').each(function(){
+			var n = $(this).attr('name');
+			if(this.type==='checkbox'){
+				d[n] = this.checked ? 1 : 0;
+			}else if(this.type==='number'){
+				d[n] = parseInt(this.value,10) || 0;
+			}else{
+				d[n] = this.value;
+			}
+		});
+		return d;
+	}
+
+	// 渲染「当前生效规则」标签
+	function renderRules(d){
+		var rules = [];
+		if(!d.enabled){ rules.push({t:'复杂度校验：已关闭', on:false}); }
+		else{
+			rules.push({t:'长度 '+d.min_length+'-'+d.max_length+' 位', on:true});
+			if(d.need_digit)  rules.push({t:'含数字', on:true});
+			if(d.need_lower)  rules.push({t:'含小写字母', on:true});
+			if(d.need_upper)  rules.push({t:'含大写字母', on:true});
+			if(d.need_symbol) rules.push({t:'含特殊字符', on:true});
+			if(d.forbid_common)  rules.push({t:'禁用弱密码库', on:true});
+			if(d.forbid_similar) rules.push({t:'禁账号相似', on:true});
+			if(d.forbid_repeat)  rules.push({t:'禁连续重复', on:true});
+		}
+		var html = '';
+		for(var i=0;i<rules.length;i++){
+			html += '<span class="pp-rule '+(rules[i].on?'on':'off')+'">'+rules[i].t+'</span>';
+		}
+		$('#ppRules').html(html);
+	}
+
+	// 初始化
+	form.render();
+	renderRules(collect());
+	$('#ppForm [name]').on('change', function(){
+		renderRules(collect());
+	});
+
+	// 恢复默认
+	$('#ppReset').on('click', function(){
+		layer.confirm('确定恢复为默认策略？未保存前不会生效。', function(idx){
+			layer.close(idx);
+			$('#ppForm [name="enabled"]').prop('checked', !!DEFAULTS.enabled);
+			$('#ppForm [name="min_length"]').val(DEFAULTS.min_length);
+			$('#ppForm [name="max_length"]').val(DEFAULTS.max_length);
+			$('#ppForm [name="need_digit"]').prop('checked', !!DEFAULTS.need_digit);
+			$('#ppForm [name="need_lower"]').prop('checked', !!DEFAULTS.need_lower);
+			$('#ppForm [name="need_upper"]').prop('checked', !!DEFAULTS.need_upper);
+			$('#ppForm [name="need_symbol"]').prop('checked', !!DEFAULTS.need_symbol);
+			$('#ppForm [name="forbid_common"]').prop('checked', !!DEFAULTS.forbid_common);
+			$('#ppForm [name="forbid_similar"]').prop('checked', !!DEFAULTS.forbid_similar);
+			$('#ppForm [name="forbid_repeat"]').prop('checked', !!DEFAULTS.forbid_repeat);
+			form.render();
+			renderRules(collect());
+		});
+	});
+
+	// 保存
+	form.on('submit(save)', function(data){
+		var d = collect();
+		// 提交前本地先拦一道，避免明显非法配置
+		if(d.enabled){
+			if(d.min_length < 4 || d.min_length > 64){
+				layer.msg('最小长度需在 4-64 之间');
+				return false;
+			}
+			if(d.max_length < d.min_length){
+				layer.msg('最大长度不能小于最小长度');
+				return false;
+			}
+		}
+		$.post(U_SAVE, d, function(res){
+			if(typeof res==='string'){ try{ res = JSON.parse(res); }catch(e){} }
+			if(res.code==1){
+				layer.msg(res.msg || '保存失败');
+				return;
+			}
+			layer.msg(res.msg || '保存成功', {icon:6, time:1500}, function(){
+				location.reload();
+			});
+		}, 'json');
+		return false;
+	});
+
+});
+</script>
+</body>
+</html>

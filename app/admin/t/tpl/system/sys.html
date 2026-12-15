@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	{include="style"}
+	{include="edit"}
+	<style>
+		body .layui-layer-demo .layui-layer-title{background:#009688; color:#fff; border: none;}
+		body .layui-layer-demo .layui-layer-content{padding:20px;line-height: 24px;}
+		.layui-sys-icon {
+			font-size: 20px;
+			cursor: pointer;
+			color: #01AAED;
+		}
+
+		.layui-form-pane .layui-form-label {
+			min-width: 150px;
+			width: auto;
+		}
+		@media screen and (max-width: 900px) {
+			.layui-form-item .layui-input-inline {
+				width: 100%;
+			}
+			.layui-form-item.layui-form-text{
+				width:100%;
+			}
+		}
+		@media screen and (min-width: 900px) {
+			.layui-form-item .layui-input-inline {
+				width: 45%;
+			}
+			.layui-form-item.layui-form-text{
+				width:60%;
+			}
+		}
+		.copy{ cursor:pointer;}
+		
+		.node-tag {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			padding: 2px 8px;
+			background: #eff6ff;
+			color: #2563eb;
+			border: 1px solid #bfdbfe;
+			border-radius: 6px;
+			font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+			font-size: 11.5px;
+			font-weight: 500;
+			cursor: pointer;
+			user-select: all;
+			transition: all .18s ease;
+		}
+		.node-tag:hover {
+			background: #2563eb;
+			color: #ffffff;
+			border-color: #1d4ed8;
+			box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+		}
+		.node-tag::before {
+			content: "Node";
+			display: inline-block;
+			font-size: 9px;
+			font-weight: 700;
+			padding: 0 3px;
+			border-radius: 3px;
+			background: #dbeafe;
+			color: #1e40af;
+			margin-right: 2px;
+		}
+		.node-tag:hover::before {
+			background: rgba(255, 255, 255, 0.25);
+			color: #ffffff;
+		}
+
+		.sys-save-bar {
+			display: none;
+			position: fixed;
+			bottom: 28px;
+			right: 36px;
+			z-index: 999;
+			padding: 0;
+			margin: 0;
+		}
+		.layui-tab-item.layui-show .sys-save-bar {
+			display: block;
+		}
+		.sys-save-bar .layui-btn {
+			min-width: 110px;
+			height: 44px;
+			line-height: 44px;
+			font-size: 15px;
+			font-weight: 500;
+			border-radius: 8px;
+			box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+		}
+	</style>
+
+</head>
+<body>
+<div class="x-nav">
+            <span class="layui-breadcrumb">
+              <a><cite>{fun JZLANG('首页')}</cite></a>
+              <a><cite>{fun JZLANG('系统设置')}</cite></a>
+              <a><cite>{fun JZLANG('网站设置')}</cite></a>
+            </span>
+	<a class="layui-btn layui-btn-sm" style="line-height:1.6em;margin-top:3px;float:right"  href="javascript:location.replace(location.href);" title="{fun JZLANG('刷新')}"><i class="iconfont" style="line-height:30px">&#xe6aa;</i></a>
+</div>
+
+	<div class="x-body">
+		<div class="layui-tab layui-tab-brief" lay-filter="docDemoTabBrief">
+			<ul class="layui-tab-title">
+				{php
+				$ctype = [];
+				$i = 0;
+				$allconfig = M('sysconfig')->findAll();
+				$newconfig = [];
+				foreach($allconfig as $vs){
+				$newconfig[$vs['typeid']][] = $vs;
+				}
+				function bubbleSort($arr) {
+					$n = count($arr);
+					for ($i = 0; $i < $n - 1; $i++) {
+					for ($j = 0; $j < $n - $i - 1; $j++) {
+					if ($arr[$j]['orders'] < $arr[$j + 1]['orders']) {
+					// 交换元素
+					$temp = $arr[$j];
+					$arr[$j] = $arr[$j + 1];
+					$arr[$j + 1] = $temp;
+					}
+					}
+					}
+					return $arr;
+				}
+				foreach($newconfig as $kk=>$vv){
+					//冒泡排序
+					$newconfig[$kk] = bubbleSort($vv);
+
+				}
+
+				/}
+				{loop table="ctype" orderby="id asc" isopen="1" as="v"}
+				{if(checkAction('Sys/ctype/type/'.$v['action']))}
+				<li {if($i==0)}class="layui-this"{/if}>{fun JZLANG($v['title'])}</li>
+				{php
+				$ctype[]=$v;
+				$i++;
+				/}
+				{/if}
+
+				{/loop}
+				{if($admin['gid']==1)}
+				<li>{fun JZLANG('自定义配置')}</li>
+				{/if}
+			</ul>
+
+			<div class="layui-tab-content" >
+				{foreach $ctype as $s}
+				<div class="layui-tab-item {if($s_n==1)}layui-show{/if}">
+					<form class="layui-form layui-form-pane" >
+					{foreach $newconfig[$s['id']] as $v}
+
+					{if($v['type']==1)}
+
+					<div class="layui-form-item" >
+						<label  class="layui-form-label">
+							{fun JZLANG($v['title'])}
+						</label>
+						<div class="layui-inline">
+
+							<input name="{$v['field']}" type="text" class="layui-input" id="{$v['field']}" value="{$v['data']}">
+							<div class="layui-progress" id="{$v['field']}_propress" style="display:none;" lay-filter="{$v['field']}_propress" lay-showPercent="yes">
+								<div class="layui-progress-bar layui-bg-green" lay-percent="0%"></div>
+							</div>
+						</div>
+						<div class="layui-inline">
+							<button type="button" class="layui-btn" id="{$v['field']}_upload">
+								<i class="layui-icon layui-icon-add-circle"></i>{fun JZLANG('上传图片')}
+							</button><input class="layui-upload-file" type="file" accept="image/*" name="file">
+						</div>
+						<div class="layui-inline">
+							<button type="button" class="layui-btn layui-btn-warm" id="{$v['field']}_gallery">{fun JZLANG('图库')}</button>
+						</div>
+						{if($v['tip'])}
+						<i data-info="{fun JZLANG($v['tip'])}" data-field="f{$v['id']}" class="layui-sys-icon layui-icon layui-icon-about f{$v['id']}"></i>
+						{/if}
+						{if($admin['gid']==1)}
+						<div  class="layui-inline">
+							<span class="copy node-tag" data-clipboard-text="&#123;fun webConf('{$v['field']}')&#125;" title="{fun JZLANG('点击复制Node.js调用代码')}">&#123;fun webConf('{$v['field']}')&#125;</span>
+						</div>
+						{if($v['sys']!=1)}
+						<div class="layui-inline">
+							<button type="button" lay-filter="del" data="custom_{$v['field']}"  lay-submit=""  class="layui-btn layui-btn-danger layui-btn-sm">{fun JZLANG('删除')}</button>
+						</div>
+						{/if}
+						{/if}
+
+						<div class="layui-block">
+							<img src="{$v['data']}" width="200"  id="{$v['field']}_img">
+						</div>
+
+					</div>
+					<script>
+
+						layui.use(["upload", "jquery"], function(){
+							var $ = layui.jquery;
+							var upload_{$v['field']} = layui.upload;
+
+							//执行实例
+							var uploadInst = upload_{$v['field']}.render({
+								elem: "#{$v['field']}_upload" //绑定元素
+								,url: "{fun U('Common/uploads')}" //上传接口
+								,accept:"images"
+								,acceptMime:"image/*"
+								,data:{molds:"sysconfig"}
+								,before:function(){
+									$("#{$v['field']}_propress").show();
+								}
+								,done: function(res){
+
+									if(res.code==0){
+										$("#{$v['field']}_img").attr("src",res.url);
+										$("#{$v['field']}").val(res.url);
+										setTimeout(function() {
+											$("#{$v['field']}_propress").hide();
+										},2000)
+									}else{
+										layer.alert(res.error, {icon: 5});
+									}
+								}
+								,progress: function(n, elem, res, index){
+									var percent = n + "%" //获取进度百分比
+									element.progress("{$v['field']}_propress", percent);
+								}
+								,error: function(){
+									//请求异常回调
+									layer.alert("{fun JZLANG('上传异常！')}");
+								}
+							});
+
+							$("#{$v['field']}_gallery").on("click", function(){
+								var field = "{$v['field']}";
+								layer.open({
+									type: 1,
+									title: "{fun JZLANG('选择图片')}",
+									area: ["80%", "80%"],
+									content: '<div class="gallery-container" style="padding: 15px;">' +
+										'<div class="gallery-header" style="margin-bottom: 15px;">' +
+											'<div class="layui-btn-group">' +
+												'<button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="gallery_prev_'+field+'">{fun JZLANG('上一页')}</button>' +
+												'<button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="gallery_next_'+field+'">{fun JZLANG('下一页')}</button>' +
+											'</div>' +
+											'<span id="gallery_page_info_'+field+'" style="margin-left: 15px;"></span>' +
+										'</div>' +
+										'<div id="gallery_list_'+field+'" class="gallery-list" style="min-height: 400px; display: flex; flex-wrap: wrap; gap: 10px;"></div>' +
+										'<div class="gallery-footer" style="margin-top: 15px; text-align: center;">' +
+											'<button type="button" class="layui-btn" id="gallery_confirm_'+field+'">{fun JZLANG('确定')}</button>' +
+											'<button type="button" class="layui-btn layui-btn-primary" onclick="layer.closeAll();">{fun JZLANG('取消')}</button>' +
+										'</div>' +
+									'</div>',
+									success: function(){
+										var currentPage = 1;
+										var pageSize = 12;
+										var selectedImages = [];
+										var totalCount = 0;
+
+										function loadGallery(page){
+											$.ajax({
+												url: "{fun U('Sys/pictures')}",
+												type: "GET",
+												data: {ajax: 1, page: page, pageSize: pageSize},
+												dataType: "json",
+												success: function(res){
+													if(res.code == 0){
+														var html = "";
+														if(res.data.length > 0){
+															$.each(res.data, function(i, item){
+																var ext = item.filetype.split('.').pop().toLowerCase();
+																var imageExts = ["jpg", "jpeg", "png", "gif", "bmp", "webp", "svg"];
+																var isImage = imageExts.indexOf(ext) > -1;
+																var contentHtml = "";
+																if(isImage){
+																	contentHtml = '<img src="'+item.litpic+'" style="width: 100%; height: 100%; object-fit: cover;">';
+																}else{
+																	contentHtml = '<div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f5f5f5; padding: 10px;">' +
+																		'<i class="layui-icon" style="font-size: 40px; color: #999;">&#xe61e;</i>' +
+																		'<span style="font-size: 12px; color: #666; margin-top: 8px; word-break: break-all; text-align: center;">'+item.fileName+'</span>' +
+																	'</div>';
+																}
+																html += '<div class="gallery-item" data-url="'+item.litpic+'" style="width: 140px; height: 140px; border: 2px solid #e6e6e6; border-radius: 4px; cursor: pointer; position: relative; overflow: hidden;">' +
+																	contentHtml +
+																	'<div class="gallery-item-info" style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); color: #fff; padding: 5px; font-size: 12px; display: none;">' +
+																		item.fileName+'<br>'+item.size+'kb' +
+																	'</div>' +
+																	'<div class="gallery-item-check" style="position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,0.5); display: none;">' +
+																		'<i class="layui-icon" style="color: #fff; font-size: 14px; line-height: 16px;">&#xe605;</i>' +
+																	'</div>' +
+																'</div>';
+															});
+															$("#gallery_list_"+field).html(html);
+															totalCount = res.count;
+															var totalPages = Math.ceil(totalCount / pageSize);
+															$("#gallery_page_info_"+field).text("第"+page+"页 / 共"+totalPages+"页");
+
+															$("#gallery_list_"+field+" .gallery-item").hover(
+																function(){ $(this).find(".gallery-item-info").show(); },
+																function(){ $(this).find(".gallery-item-info").hide(); }
+															);
+
+															$("#gallery_list_"+field+" .gallery-item").on("click", function(){
+																var url = $(this).data("url");
+																var index = selectedImages.indexOf(url);
+																if(index > -1){
+																	selectedImages.splice(index, 1);
+																	$(this).css("border-color", "#e6e6e6");
+																	$(this).find(".gallery-item-check").hide();
+																}else{
+																	selectedImages.push(url);
+																	$(this).css("border-color", "#1E9FFF");
+																	$(this).find(".gallery-item-check").show();
+																}
+															});
+
+															$("#gallery_list_"+field+" .gallery-item").each(function(){
+																var url = $(this).data("url");
+																if(selectedImages.indexOf(url) > -1){
+																	$(this).css("border-color", "#1E9FFF");
+																	$(this).find(".gallery-item-check").show();
+																}
+															});
+														}else{
+															$("#gallery_list_"+field).html('<div style="width: 100%; text-align: center; padding: 50px; color: #999;">{fun JZLANG('暂无图片')}</div>');
+														}
+													}else{
+														layer.alert(res.msg || "{fun JZLANG('加载失败')}", {icon: 5});
+													}
+												},
+												error: function(){
+													layer.alert("{fun JZLANG('请求失败')}", {icon: 5});
+												}
+											});
+										}
+
+										$("#gallery_prev_"+field).on("click", function(){
+											if(currentPage > 1){
+												currentPage--;
+												loadGallery(currentPage);
+											}
+										});
+
+										$("#gallery_next_"+field).on("click", function(){
+											var totalPages = Math.ceil(totalCount / pageSize);
+											if(currentPage < totalPages){
+												currentPage++;
+												loadGallery(currentPage);
+											}
+										});
+
+										$("#gallery_confirm_"+field).on("click", function(){
+											if(selectedImages.length > 0){
+												$("#"+field).val(selectedImages.join(","));
+												$("#"+field+"_img").attr("src", selectedImages[0]);
+												layer.closeAll();
+											}else{
+												layer.alert("{fun JZLANG('请选择至少一张图片')}", {icon: 5});
+											}
+										});
+
+										loadGallery(currentPage);
+									}
+								});
+							});
+						});
+					</script>
+
+					{else if($v['type']==2)}
+
+					<div class="layui-form-item">
+						<label class="layui-form-label">
+							{$v['title']}
+						</label>
+						<div  class="layui-input-inline">
+							<input type="text" name="{$v['field']}" value="{$v['data']}" autocomplete="off"
+								   class="layui-input">
+
+						</div>
+						{if($v['tip'])}
+						<i data-info="{$v['tip']}" data-field="f{$v['id']}" class="layui-sys-icon layui-icon layui-icon-about f{$v['id']}"></i>
+						{/if}
+						{if($admin['gid']==1)}
+						<div  class="layui-inline">
+							<span class="copy node-tag" data-clipboard-text="&#123;fun webConf('{$v['field']}')&#125;" title="{fun JZLANG('点击复制Node.js调用代码')}">&#123;fun webConf('{$v['field']}')&#125;</span>
+						</div>
+						{if($v['sys']!=1)}
+						<div class="layui-inline">
+							<button type="button" lay-filter="del" data="custom_{$v['field']}"  lay-submit=""  class="layui-btn layui-btn-danger layui-btn-sm">{fun JZLANG('删除')}</button>
+						</div>
+						{/if}
+						{/if}
+
+					</div>
+
+					{else if($v['type']==3)}
+					<div class="layui-form-item layui-form-text">
+						<label  class="layui-form-label">
+							{$v['title']}  {if($v['tip'])}
+							<i data-info="{$v['tip']}" data-field="f{$v['id']}" class="layui-sys-icon layui-icon layui-icon-about f{$v['id']}"></i>
+							{/if}
+							{if($admin['gid']==1)}
+							<span class="copy node-tag" data-clipboard-text="&#123;fun webConf('{$v['field']}')&#125;" title="{fun JZLANG('点击复制Node.js调用代码')}">&#123;fun webConf('{$v['field']}')&#125;</span>
+							{/if}
+						</label>
+
+						<div class="layui-input-block">
+							<textarea  name="{$v['field']}" class="layui-textarea">{$v['data']}</textarea>
+
+						</div>
+
+						{if($v['sys']!=1 && $admin['gid']==1)}
+						<div class="layui-inline">
+							<button type="button" lay-filter="del" data="custom_{$v['field']}"  lay-submit=""  class="layui-btn layui-btn-danger layui-btn-sm">{fun JZLANG('删除')}</button>
+						</div>
+						{/if}
+
+
+					</div>
+					{else if($v['type']==4)}
+					{php
+					$edit = require(APP_PATH.APP_HOME.'/'.HOME_VIEW.'/'.Tpl_template.'/common/uediter.php');
+					echo $edit;
+					/}
+					{if($admin['gid']==1)}
+					<div  class="layui-inline">
+						<span class="copy node-tag" data-clipboard-text="&#123;fun webConf('{$v['field']}')&#125;" title="{fun JZLANG('点击复制Node.js调用代码')}">&#123;fun webConf('{$v['field']}')&#125;</span>
+					</div>
+					{if($v['sys']!=1)}
+					<div class="layui-inline">
+						<button type="button" lay-filter="del" data="custom_{$v['field']}"  lay-submit=""  class="layui-btn layui-btn-danger layui-btn-sm">{fun JZLANG('删除')}</button></div>
+					{/if}
+					{/if}
+					{else if($v['type']==5)}
+					<div class="layui-form-item" >
+						<label  class="layui-form-label">
+							{$v['title']}
+						</label>
+						<div class="layui-inline">
+
+							<input name="{$v['field']}" type="text" class="layui-input" id="{$v['field']}" value="{$v['data']}">
+							<div class="layui-progress" id="{$v['field']}_propress" style="display:none;" lay-filter="{$v['field']}_propress" lay-showPercent="yes">
+								<div class="layui-progress-bar layui-bg-green" lay-percent="0%"></div>
+							</div>
+						</div>
+						<div class="layui-inline">
+							<button type="button" class="layui-btn" id="{$v['field']}_upload">
+								<i class="layui-icon layui-icon-add-circle"></i>{fun JZLANG('上传文件')}
+							</button><input class="layui-upload-file" type="file" name="file">
+						</div>
+						<div class="layui-inline">
+							<button type="button" class="layui-btn layui-btn-warm" id="{$v['field']}_gallery">{fun JZLANG('图库')}</button>
+						</div>
+						{if($v['tip'])}
+						<i data-info="{$v['tip']}" data-field="f{$v['id']}" class="layui-sys-icon layui-icon layui-icon-about f{$v['id']}"></i>
+						{/if}
+						{if($admin['gid']==1)}
+						<div  class="layui-inline">
+							<span class="copy node-tag" data-clipboard-text="&#123;fun webConf('{$v['field']}')&#125;" title="{fun JZLANG('点击复制Node.js调用代码')}">&#123;fun webConf('{$v['field']}')&#125;</span>
+						</div>
+						{if($v['sys']!=1)}
+						<div class="layui-inline">
+							<button type="button" lay-filter="del" data="custom_{$v['field']}"  lay-submit=""  class="layui-btn layui-btn-danger layui-btn-sm">{fun JZLANG('删除')}</button>
+						</div>
+						{/if}
+						{/if}
+
+					</div>
+					<script>
+
+						layui.use(["upload", "jquery"], function(){
+							var $ = layui.jquery;
+							var upload_{$v['field']} = layui.upload;
+
+							//执行实例
+							var uploadInst = upload_{$v['field']}.render({
+								elem: "#{$v['field']}_upload" //绑定元素
+								,url: "{fun U('Common/uploads')}" //上传接口
+								,accept:"file"
+								,exts: "{$webconf['fileType']}"
+								,data:{molds:"sysconfig"}
+								,before:function(){
+									$("#{$v['field']}_propress").show();
+								}
+								,done: function(res){
+
+									if(res.code==0){
+
+										$("#{$v['field']}").val(res.url);
+										setTimeout(function() {
+											$("#{$v['field']}_propress").hide();
+										},2000)
+									}else{
+										layer.alert(res.error, {icon: 5});
+									}
+								}
+								,progress: function(n, elem, res, index){
+									var percent = n + "%" //获取进度百分比
+									element.progress("{$v['field']}_propress", percent);
+								}
+								,error: function(){
+									//请求异常回调
+									layer.alert("{fun JZLANG('上传异常！')}");
+								}
+							});
+
+							$("#{$v['field']}_gallery").on("click", function(){
+								var field = "{$v['field']}";
+								layer.open({
+									type: 1,
+									title: "{fun JZLANG('选择文件')}",
+									area: ["80%", "80%"],
+									content: '<div class="gallery-container" style="padding: 15px;">' +
+										'<div class="gallery-header" style="margin-bottom: 15px;">' +
+											'<div class="layui-btn-group">' +
+												'<button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="gallery_prev_'+field+'">{fun JZLANG('上一页')}</button>' +
+												'<button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="gallery_next_'+field+'">{fun JZLANG('下一页')}</button>' +
+											'</div>' +
+											'<span id="gallery_page_info_'+field+'" style="margin-left: 15px;"></span>' +
+										'</div>' +
+										'<div id="gallery_list_'+field+'" class="gallery-list" style="min-height: 400px; display: flex; flex-wrap: wrap; gap: 10px;"></div>' +
+										'<div class="gallery-footer" style="margin-top: 15px; text-align: center;">' +
+											'<button type="button" class="layui-btn" id="gallery_confirm_'+field+'">{fun JZLANG('确定')}</button>' +
+											'<button type="button" class="layui-btn layui-btn-primary" onclick="layer.closeAll();">{fun JZLANG('取消')}</button>' +
+										'</div>' +
+									'</div>',
+									success: function(){
+										var currentPage = 1;
+										var pageSize = 12;
+										var selectedFiles = [];
+										var totalCount = 0;
+
+										function loadGallery(page){
+											$.ajax({
+												url: "{fun U('Sys/pictures')}",
+												type: "GET",
+												data: {ajax: 1, page: page, pageSize: pageSize},
+												dataType: "json",
+												success: function(res){
+													if(res.code == 0){
+														var html = "";
+														if(res.data.length > 0){
+															$.each(res.data, function(i, item){
+																var ext = item.filetype.split('.').pop().toLowerCase();
+																var imageExts = ["jpg", "jpeg", "png", "gif", "bmp", "webp", "svg"];
+																var isImage = imageExts.indexOf(ext) > -1;
+																var contentHtml = "";
+																if(isImage){
+																	contentHtml = '<img src="'+item.litpic+'" style="width: 100%; height: 100%; object-fit: cover;">';
+																}else{
+																	contentHtml = '<div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f5f5f5; padding: 10px;">' +
+																		'<i class="layui-icon" style="font-size: 40px; color: #999;">&#xe61e;</i>' +
+																		'<span style="font-size: 12px; color: #666; margin-top: 8px; word-break: break-all; text-align: center;">'+item.fileName+'</span>' +
+																	'</div>';
+																}
+																html += '<div class="gallery-item" data-url="'+item.litpic+'" style="width: 140px; height: 140px; border: 2px solid #e6e6e6; border-radius: 4px; cursor: pointer; position: relative; overflow: hidden;">' +
+																	contentHtml +
+																	'<div class="gallery-item-info" style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); color: #fff; padding: 5px; font-size: 12px; display: none;">' +
+																		item.fileName+'<br>'+item.size+'kb' +
+																	'</div>' +
+																	'<div class="gallery-item-check" style="position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,0.5); display: none;">' +
+																		'<i class="layui-icon" style="color: #fff; font-size: 14px; line-height: 16px;">&#xe605;</i>' +
+																	'</div>' +
+																'</div>';
+															});
+															$("#gallery_list_"+field).html(html);
+															totalCount = res.count;
+															var totalPages = Math.ceil(totalCount / pageSize);
+															$("#gallery_page_info_"+field).text("第"+page+"页 / 共"+totalPages+"页");
+
+															$("#gallery_list_"+field+" .gallery-item").hover(
+																function(){ $(this).find(".gallery-item-info").show(); },
+																function(){ $(this).find(".gallery-item-info").hide(); }
+															);
+
+															$("#gallery_list_"+field+" .gallery-item").on("click", function(){
+																var url = $(this).data("url");
+																var index = selectedFiles.indexOf(url);
+																if(index > -1){
+																	selectedFiles.splice(index, 1);
+																	$(this).css("border-color", "#e6e6e6");
+																	$(this).find(".gallery-item-check").hide();
+																}else{
+																	selectedFiles.push(url);
+																	$(this).css("border-color", "#1E9FFF");
+																	$(this).find(".gallery-item-check").show();
+																}
+															});
+
+															$("#gallery_list_"+field+" .gallery-item").each(function(){
+																var url = $(this).data("url");
+																if(selectedFiles.indexOf(url) > -1){
+																	$(this).css("border-color", "#1E9FFF");
+																	$(this).find(".gallery-item-check").show();
+																}
+															});
+														}else{
+															$("#gallery_list_"+field).html('<div style="width: 100%; text-align: center; padding: 50px; color: #999;">{fun JZLANG('暂无文件')}</div>');
+														}
+													}else{
+														layer.alert(res.msg || "{fun JZLANG('加载失败')}", {icon: 5});
+													}
+												},
+												error: function(){
+													layer.alert("{fun JZLANG('请求失败')}", {icon: 5});
+												}
+											});
+										}
+
+										$("#gallery_prev_"+field).on("click", function(){
+											if(currentPage > 1){
+												currentPage--;
+												loadGallery(currentPage);
+											}
+										});
+
+										$("#gallery_next_"+field).on("click", function(){
+											var totalPages = Math.ceil(totalCount / pageSize);
+											if(currentPage < totalPages){
+												currentPage++;
+												loadGallery(currentPage);
+											}
+										});
+
+										$("#gallery_confirm_"+field).on("click", function(){
+											if(selectedFiles.length > 0){
+												$("#"+field).val(selectedFiles.join(","));
+												layer.closeAll();
+											}else{
+												layer.alert("{fun JZLANG('请选择至少一个文件')}", {icon: 5});
+											}
+										});
+
+										loadGallery(currentPage);
+									}
+								});
+							});
+						});
+					</script>
+
+					{else if($v['type']==6)}
+					<div  class="layui-form-item">
+						<label   class="layui-form-label">
+							{$v['title']}
+						</label>
+						<div  class="layui-input-inline">
+							<select name="{$v['field']}" class="layui-btn layui-btn-normal">
+								<option value="">{fun JZLANG('请选择')}</option>
+								{php
+								$v['config'] = str_replace('，',',',$v['config']);
+								$select = explode(',',$v['config']);
+								/}
+								{foreach $select as $vv}
+								{php
+								$d = explode('=',$vv);
+								/}
+								<option value="{$d[1]}" {if($v['data']==$d[1])}selected{/if}>{$d[0]}</option>
+								{/foreach}
+
+							</select>
+						</div>
+						{if($v['tip'])}
+						<i data-info="{$v['tip']}" data-field="f{$v['id']}" class="layui-sys-icon layui-icon layui-icon-about f{$v['id']}"></i>
+						{/if}
+						{if($admin['gid']==1)}
+						<div  class="layui-inline">
+							<span class="copy node-tag" data-clipboard-text="&#123;fun webConf('{$v['field']}')&#125;" title="{fun JZLANG('点击复制Node.js调用代码')}">&#123;fun webConf('{$v['field']}')&#125;</span>
+						</div>
+						{if($v['sys']!=1)}
+						<div class="layui-inline">
+							<button type="button" lay-filter="del" data="custom_{$v['field']}"  lay-submit=""  class="layui-btn layui-btn-danger layui-btn-sm">{fun JZLANG('删除')}</button>
+						</div>
+						{/if}
+						{/if}
+					</div>
+
+					{else if($v['type']==7)}
+					<div  class="layui-form-item">
+						<label   class="layui-form-label">
+							{$v['title']}
+						</label>
+						<div  class="layui-input-inline">
+							<select name="{$v['field']}" id="{$v['field']}" class="layui-btn layui-btn-normal">
+								<option value="0" >{fun JZLANG('不选')}</option>
+								{foreach $classtypetree as $vv}
+								{if($vv['id']==$v['data'])}
+								<option selected value="{$vv['id']}">{fun str_repeat('--', $vv['level']).$vv['classname']}</option>
+								{else}
+								<option  value="{$vv['id']}">{fun str_repeat('--', $vv['level']).$vv['classname']}</option>
+								{/if}
+								{/foreach}
+							</select>
+						</div>
+						{if($v['tip'])}
+						<i data-info="{$v['tip']}" data-field="f{$v['id']}" class="layui-sys-icon layui-icon layui-icon-about f{$v['id']}"></i>
+						{/if}
+						{if($admin['gid']==1)}
+						<div  class="layui-inline">
+							<span class="copy node-tag" data-clipboard-text="&#123;fun webConf('{$v['field']}')&#125;" title="{fun JZLANG('点击复制Node.js调用代码')}">&#123;fun webConf('{$v['field']}')&#125;</span>
+						</div>
+						{if($v['sys']!=1)}
+						<div class="layui-inline">
+							<button type="button" lay-filter="del" data="custom_{$v['field']}"  lay-submit=""  class="layui-btn layui-btn-danger layui-btn-sm">{fun JZLANG('删除')}</button>
+						</div>
+						{/if}
+						{/if}
+					</div>
+					{else if($v['type']==8)}
+					<div class="layui-form-item layui-form-text">
+						<label  class="layui-form-label">
+							{$v['title']}  <span class="x-red">{$v['tip']}</span>
+							{if($admin['gid']==1)}
+							<span class="copy node-tag" data-clipboard-text="&#123;fun webConf('{$v['field']}')&#125;" title="{fun JZLANG('点击复制Node.js调用代码')}">&#123;fun webConf('{$v['field']}')&#125;</span>
+							{/if}
+						</label>
+						<div class="layui-input-block">
+							<textarea  name="{$v['field']}" class="layui-textarea">{$v['data']}</textarea>
+
+						</div>
+						{if($v['sys']!=1 && $admin['gid']==1)}
+						<div class="layui-inline">
+							<button type="button" lay-filter="del" data="custom_{$v['field']}"  lay-submit=""  class="layui-btn layui-btn-danger layui-btn-sm">{fun JZLANG('删除')}</button>
+						</div>
+						{/if}
+
+
+					</div>
+
+					{/if}
+
+					{/foreach}
+
+
+					{if($s['sys']!=1 && $admin['gid']==1)}
+					<div class="layui-inline">
+						<button type="button" lay-filter="delconfig" data="{$s['id']}"  lay-submit=""  class="layui-btn layui-btn-danger layui-btn-sm">{fun JZLANG('删除配置栏')}</button>
+					</div>
+					{/if}
+
+
+					<div class="layui-form-item sys-save-bar">
+						<button class="layui-btn layui-btn-warm" lay-submit="" lay-filter="*">
+							{fun JZLANG('保存')}
+						</button>
+					</div>
+					</form>
+				</div>
+
+
+				{/foreach}
+				<div class="layui-tab-item ">
+					<form class="layui-form layui-form-pane" >
+					{if($admin['gid']==1)}
+
+					<fieldset class="layui-elem-field">
+						<legend>{fun JZLANG('自定义配置')}</legend>
+						<div class="layui-field-box">
+							<label  class="layui-form-label">
+								{fun JZLANG('新增配置')}
+							</label>
+
+							<div class="layui-inline" >
+								<select class="layui-btn layui-btn-normal" name="custom_type" id="custom_type" >
+									<option value="0">{fun JZLANG('选择类型')}</option>
+									<option value="1">{fun JZLANG('图片')}</option>
+									<option value="2">{fun JZLANG('单行文本')}</option>
+									<option value="3">{fun JZLANG('多行文本')}</option>
+									<option value="4">{fun JZLANG('编辑器')}</option>
+									<option value="5">{fun JZLANG('文件上传')}</option>
+									<option value="6">{fun JZLANG('下拉选项')}</option>
+									<option value="7">{fun JZLANG('栏目选项')}</option>
+									<option value="8">{fun JZLANG('代码')}</option>
+
+								</select>
+
+
+							</div>
+
+							<div class="layui-inline">
+								<input type="text" id="custom_title" name="custom_title" autocomplete="off" placeholder="{fun JZLANG('请填写配置名(中文)')}"
+									   class="layui-input">
+							</div>
+							<div class="layui-inline">
+								<input type="text" id="custom_fields" name="custom_fields" autocomplete="off" placeholder="{fun JZLANG('配置标识(字母或数字)')}"
+									   class="layui-input">
+							</div>
+
+							<div class="layui-inline">
+								<button lay-filter="*" lay-submit="" class="layui-btn"><i class="iconfont">&#xe6b9;</i>{fun JZLANG('添加')}</button>
+							</div>
+							<br/>
+							<label  class="layui-form-label">
+								{fun JZLANG('配置栏目')}
+							</label>
+							<div class="layui-inline" >
+								<select class="layui-btn layui-btn-normal" name="custom_ctype" id="custom_ctype" >
+									{foreach $ctype as $v}
+									<option value="{$v['id']}">{$v['title']}</option>
+									{/foreach}
+								</select>
+							</div>
+							<div class="layui-inline">
+								<input type="text" id="custom_tips" name="custom_tips" autocomplete="off" placeholder="{fun JZLANG('提示信息')}"
+									   class="layui-input">
+							</div>
+							<i data-info="{fun JZLANG('自定义配置可以配置对应配置栏下的自定义内容')}" data-field="fcustom" class="layui-sys-icon layui-icon layui-icon-about fcustom"></i>
+							<br/>
+							<div class="layui-input-block" style="margin-left:0;">
+								<textarea  name="custom_config" placeholder="{fun JZLANG('下拉选项配置，如：开启=1,关闭=0')}" class="layui-textarea"></textarea>
+
+							</div>
+						</div>
+					</fieldset>
+					<fieldset class="layui-elem-field">
+						<legend>{fun JZLANG('自定义配置栏')}</legend>
+						<div class="layui-field-box">
+
+							<div class="layui-inline">
+								<input type="text" id="custom_new_title" name="custom_new_title" autocomplete="off" placeholder="{fun JZLANG('请填写配置栏名(中文)')}"
+									   class="layui-input">
+							</div>
+							<div class="layui-inline">
+								<input type="text" id="custom_new_fields" name="custom_new_fields" autocomplete="off" placeholder="{fun JZLANG('配置标识(必须是字母)')}"
+									   class="layui-input">
+							</div>
+							<div class="layui-inline">
+								<button lay-filter="*" lay-submit="" class="layui-btn"><i class="iconfont">&#xe6b9;</i>{fun JZLANG('添加')}</button>
+							</div>
+							<i data-info="{fun JZLANG('配置标识用于权限控制，必填且不能与原系统配置栏重复')}" data-field="fcustomnew" class="layui-sys-icon layui-icon layui-icon-about fcustomnew"></i>
+						</div>
+					</fieldset>
+
+
+					{/if}
+
+					<div class="layui-form-item sys-save-bar">
+						<button class="layui-btn layui-btn-warm" lay-submit="" lay-filter="*">
+							{fun JZLANG('保存')}
+						</button>
+					</div>
+					</form>
+					
+				</div>
+
+
+
+
+
+			
+
+
+			</div>
+		</div>
+
+	</div>
+
+
+<script>
+
+	layui.use(['element','layer','form','upload'], function(){
+		$ = layui.jquery;//jquery
+		var  lement = layui.element;//面包导航
+		var  layer = layui.layer;//弹出层
+		var  form = layui.form;
+		var upload = layui.upload;
+
+
+
+
+		//监听提交
+		form.on('submit(*)', function(data){
+			var loadIdx = layer.load(2, { shade: [0.1, '#fff'] });
+			$.post("{fun U('Sys/index')}", data.field, function(res){
+				layer.close(loadIdx);
+				var r = (typeof res === 'string') ? JSON.parse(res) : res;
+				if(r && (r.code === 0 || r.status === 1)){
+					layer.msg(r.msg || '{fun JZLANG('配置保存成功！')}', {icon: 6, time: 1000}, function(){
+						window.location.reload();
+					});
+				}else{
+					layer.alert((r && r.msg) || '{fun JZLANG('保存失败！')}', {icon: 5});
+				}
+			}, 'json').fail(function(){
+				layer.close(loadIdx);
+				layer.alert('{fun JZLANG('网络异常或保存出错！')}', {icon: 5});
+			});
+			return false;
+		});
+
+		form.on('submit(del)', function(data){
+
+			var s = $(this).attr('data');
+			layer.confirm('{fun JZLANG('确认要删除吗？')}',function(index){
+				$("#"+s).remove();
+				layer.close(index);
+				var ss = s.split('custom_');
+				$.post("{fun U('Sys/custom_del')}",{field:ss[1]},function(r){
+					var r = JSON.parse(r);
+					if(r.code==0){
+						layer.alert(r.msg, {icon: 6},function(){
+							window.location.reload();
+						});
+
+					}else{
+						layer.alert(r.msg, {icon: 5});
+
+					}
+
+				});
+
+			});
+
+			return false;
+
+		});
+
+		form.on('submit(delconfig)', function(data){
+
+			var ctype = $(this).attr('data');
+			layer.confirm('{fun JZLANG('确认要删除吗？')}',function(index){
+
+				layer.close(index);
+
+				$.post("{fun U('Sys/index')}",{ctype:ctype,deltype:1},function(r){
+					var r = JSON.parse(r);
+					if(r.code==0){
+						layer.alert(r.msg, {icon: 6},function(){
+							window.location.reload();
+						});
+
+					}else{
+						layer.alert(r.msg, {icon: 5});
+
+					}
+
+				});
+
+			});
+			return false;
+		});
+
+
+
+		$(".layui-sys-icon").click(function(){
+			var fclass = $(this).attr('data-field');
+			layer.tips($(this).attr('data-info'), '.'+fclass);
+		})
+
+	})
+
+	function custom_delete(s){
+		layer.confirm('{fun JZLANG('确认要删除吗？')}',function(index){
+			$("#"+s).remove();
+			layer.close(index);
+
+
+		});
+	}
+	var clipboard = new ClipboardJS('.copy');
+	clipboard.on('success', function(e) {
+		layer.msg('{fun JZLANG('复制成功！')}', {icon: 6,time: 1000});
+		e.clearSelection();
+	});
+
+	clipboard.on('error', function(e) {
+
+		layer.alert('{fun JZLANG('失败！')}');
+	});
+
+
+</script>
+
+</body>
+</html>

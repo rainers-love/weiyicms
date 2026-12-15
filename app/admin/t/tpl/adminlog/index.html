@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    {include="style"}
+    <style>
+        /* ---------- 页面级少量样式 ----------
+           整体布局沿用项目列表页惯例（参考 admin-list.html）：
+           x-nav 面包屑 + x-body + layui-card + 折叠搜索面板 + 标准表格。
+           这里只放本页特有的：类型徽章颜色、方法列 code 样式、详情弹层。 */
+
+        /* 类型徽章用 layui 原生 layui-badge layui-bg-*，
+           与 admin-list.html 的状态徽章（正常/封禁）风格一致。
+           注意：不能直接用 .login/.logout 这类裸类名做徽章 ——
+           xadmin.css 里有全局 .login（登录页卡片样式），
+           会把徽章撑成大白块，这就是最早「类型列空白」的根因。 */
+        .jz-log-badge { display: inline-block; font-size: 12px; white-space: nowrap; }
+        .jz-log-badge .layui-badge { border-radius: 3px; }
+
+        /* 方法列：等宽小标签，和其它列表页的纯文本区分开 */
+        .jz-log-act {
+            font-family: Consolas, Monaco, monospace;
+            font-size: 12px;
+            color: #666;
+            background: #f6f7f9;
+            padding: 1px 7px;
+            border-radius: 3px;
+        }
+
+        /* 空值占位（登录失败等场景没有操作人） */
+        .jz-log-empty { color: #ccc; }
+
+        /* 失败记录 */
+        .jz-log-fail { color: #ff5722; }
+
+        /* ---------- 详情弹层 ---------- */
+        .jz-detail-wrap { padding: 18px 20px; font-size: 13px; line-height: 1.8; }
+        .jz-detail-wrap .row { display: flex; margin-bottom: 6px; }
+        .jz-detail-wrap .k { width: 92px; color: #888; flex: none; }
+        .jz-detail-wrap .v { color: #333; word-break: break-all; }
+        .jz-diff-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+        .jz-diff-table th, .jz-diff-table td {
+            border: 1px solid #eee;
+            padding: 7px 9px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .jz-diff-table th { background: #fafafa; color: #666; font-weight: 600; white-space: nowrap; }
+        .jz-diff-table .old { color: #c0392b; background: #fff8f6; word-break: break-all; }
+        .jz-diff-table .new { color: #16a34a; background: #f6fff9; word-break: break-all; }
+        .jz-diff-table .fname { color: #333; font-weight: 600; white-space: nowrap; }
+        .jz-tip-line { color: #999; font-size: 12px; margin: 0 0 10px; }
+    </style>
+</head>
+<body>
+    <div class="x-nav">
+        <span class="layui-breadcrumb">
+          <a><cite>{fun JZLANG('首页')}</cite></a>
+          <a><cite>{fun JZLANG('系统功能')}</cite></a>
+          <a><cite>{fun JZLANG('操作日志')}</cite></a>
+        </span>
+        <a class="layui-btn layui-btn-small" style="line-height:1.6em;margin-top:3px;float:right" href="javascript:location.replace(location.href);" title="{fun JZLANG('刷新')}"><i class="iconfont" style="line-height:30px">&#xe6aa;</i></a>
+    </div>
+
+    <div class="x-body">
+        <div class="layui-card">
+            <div class="layui-card-body">
+
+                <!-- 搜索区：折叠面板，与 admin-list.html 等列表页同款 -->
+                <div class="layui-collapse">
+                    <div class="layui-colla-item">
+                        <h2 class="layui-colla-title">{fun JZLANG('搜索')}</h2>
+                        <div class="layui-colla-content layui-show">
+                            <div class="layui-row">
+                                <form class="layui-form layui-col-md12 x-so" id="jz_log_form">
+                                    <div class="layui-input-inline">
+                                        <select id="f_logtype" lay-filter="logtype">
+                                            <option value="">{fun JZLANG('全部类型')}</option>
+                                            <option value="login">{fun JZLANG('登录')}</option>
+                                            <option value="logout">{fun JZLANG('登出')}</option>
+                                            <option value="create">{fun JZLANG('新增')}</option>
+                                            <option value="update">{fun JZLANG('修改')}</option>
+                                            <option value="delete">{fun JZLANG('删除')}</option>
+                                            <option value="other">{fun JZLANG('其它')}</option>
+                                        </select>
+                                    </div>
+                                    <div class="layui-input-inline">
+                                        <select id="f_module" lay-filter="module">
+                                            <option value="">{fun JZLANG('全部模块')}</option>
+                                        </select>
+                                    </div>
+                                    <input type="text" id="f_adminname" placeholder="{fun JZLANG('操作人')}" autocomplete="off" class="layui-input">
+                                    <input type="text" id="f_ip" placeholder="{fun JZLANG('IP 地址')}" autocomplete="off" class="layui-input">
+                                    <input type="text" id="f_keyword" placeholder="{fun JZLANG('对象 / 摘要关键词')}" autocomplete="off" class="layui-input">
+                                    <input type="text" id="f_start" placeholder="{fun JZLANG('开始日')}" autocomplete="off" class="layui-input">
+                                    <input type="text" id="f_end" placeholder="{fun JZLANG('截止日')}" autocomplete="off" class="layui-input">
+                                    <button class="layui-btn" lay-submit="" lay-filter="search">{fun JZLANG('搜索')}</button>
+                                    <button type="button" class="layui-btn layui-btn-primary" id="btnReset">{fun JZLANG('重置')}</button>
+                                    <button type="button" class="layui-btn layui-btn-danger layui-btn-primary" id="btnClean" style="color:#ff5722;border:1px solid #ff5722;">{fun JZLANG('清理历史')}</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <table class="layui-hide" id="jz_log_table" lay-filter="jz_log_table"></table>
+
+            </div>
+        </div>
+    </div>
+
+<script>
+layui.use(['table', 'form', 'layer', 'laydate'], function () {
+    var form = layui.form, table = layui.table, layer = layui.layer, laydate = layui.laydate;
+    $ = layui.jquery;
+
+    laydate.render({ elem: '#f_start', type: 'date' });
+    laydate.render({ elem: '#f_end', type: 'date' });
+
+    function escapeHtml(s) {
+        return String(s === null || s === undefined ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    /**
+     * 类型徽章（layui 原生 layui-bg-* 配色，与其它列表页的状态徽章一致）
+     */
+    var typeCls = {
+        login:   'layui-bg-green',
+        logout:  'layui-bg-gray',
+        create:  'layui-bg-blue',
+        update:  'layui-bg-orange',
+        delete:  'layui-bg-red',
+        other:   'layui-bg-gray'
+    };
+    function typeBadge(d) {
+        var t = d.logtype || 'other';
+        var cls = typeCls[t] || 'layui-bg-gray';
+        return '<span class="jz-log-badge layui-badge ' + cls + '">'
+            + escapeHtml(d.typeText || t) + '</span>';
+    }
+
+    /**
+     * IP 显示：0.0.0.0 / ::1 是服务端拿不到真实 IP 的占位，显示「本机」
+     */
+    function ipText(ip) {
+        if (!ip) return '<span class="jz-log-empty">-</span>';
+        if (ip === '0.0.0.0' || ip === '::1') return '<span class="jz-log-empty">{fun JZLANG("本机")}</span>';
+        return escapeHtml(ip);
+    }
+
+    // 模块下拉（从服务端取）
+    $.get('modules.html', function (res) {
+        if (res && res.code === 0 && res.data && res.data.length) {
+            var html = '<option value="">{fun JZLANG("全部模块")}</option>';
+            res.data.forEach(function (m) {
+                html += '<option value="' + escapeHtml(m) + '">' + escapeHtml(m) + '</option>';
+            });
+            $('#f_module').html(html);
+            form.render('select');
+        }
+    }, 'json');
+
+    var tableObj = table.render({
+        elem: '#jz_log_table'
+        , url: 'index.html?ajax=1'
+        , method: 'get'
+        , page: true
+        , height: 640
+        , limit: 20
+        , page: {
+            layout: ['limit', 'count', 'prev', 'page', 'next', 'skip']
+            , groups: 5
+            , first: '{fun JZLANG("首页")}'
+            , last: '{fun JZLANG("尾页")}'
+            , limit: 20
+        }
+        , cols: [[
+            { field: 'id', title: 'ID', width: 70, sort: true }
+            , {
+                field: 'logtype', title: '{fun JZLANG("类型")}', width: 90, align: 'center'
+                , templet: function (d) { return typeBadge(d); }
+            }
+            , {
+                field: 'adminname', title: '{fun JZLANG("操作人")}', width: 120
+                , templet: function (d) {
+                    // 登录失败等场景没有登录用户，用「匿名」占位而不是留空
+                    return d.adminname ? escapeHtml(d.adminname) : '<span class="jz-log-empty">{fun JZLANG("匿名")}</span>';
+                }
+            }
+            , {
+                field: 'module', title: '{fun JZLANG("模块")}', width: 120
+                , templet: function (d) {
+                    // moduleText 是翻译后的中文名（Login→登录认证），翻译不了原样返回
+                    return d.moduleText ? escapeHtml(d.moduleText) : '<span class="jz-log-empty">-</span>';
+                }
+            }
+            , {
+                field: 'action', title: '{fun JZLANG("方法")}', width: 120
+                , templet: function (d) {
+                    if (!d.action) return '<span class="jz-log-empty">-</span>';
+                    return '<span class="jz-log-act">' + escapeHtml(d.action) + '</span>';
+                }
+            }
+            , {
+                field: 'title', title: '{fun JZLANG("操作对象")}', width: 200
+                , templet: function (d) {
+                    if (!d.title) return '<span class="jz-log-empty">-</span>';
+                    // title 本身可能已带 #ID 后缀（如「内容#15」），此时不再重复显示 ID
+                    var hasId = d.targetid && String(d.title).indexOf('#' + d.targetid) >= 0;
+                    if (hasId) return escapeHtml(d.title);
+                    return escapeHtml(d.title) + (d.targetid ? ' #' + d.targetid : '');
+                }
+            }
+            , {
+                field: 'ip', title: '{fun JZLANG("IP 地址")}', width: 130
+                , templet: function (d) { return ipText(d.ip); }
+            }
+            , { field: 'time', title: '{fun JZLANG("操作时间")}', width: 170, sort: true }
+            , {
+                field: 'op', title: '{fun JZLANG("操作")}', width: 86, fixed: 'right', align: 'center'
+                , templet: function (d) {
+                    return '<a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="detail">{fun JZLANG("详情")}</a>';
+                }
+            }
+        ]]
+    });
+
+    // 详情
+    table.on('tool(jz_log_table)', function (obj) {
+        if (obj.event === 'detail') {
+            // 动作名走 URL 路径（框架从路径解析 controller/action，不认 ?a= 参数）
+            $.get('detail.html?id=' + obj.data.id, function (res) {
+                if (!res || res.code !== 0) {
+                    layer.msg((res && res.msg) || '{fun JZLANG("读取失败")}', { icon: 2 });
+                    return;
+                }
+                var d = res.data;
+                var html = '<div class="jz-detail-wrap">';
+                html += '<div class="row"><span class="k">{fun JZLANG("日志类型")}</span><span class="v">' + typeBadge(d) + '</span></div>';
+                html += '<div class="row"><span class="k">{fun JZLANG("操作人")}</span><span class="v">'
+                    + escapeHtml(d.adminname || '-') + '{fun JZLANG("（ID ")}' + (d.adminid || 0) + '{fun JZLANG("）")}</span></div>';
+                html += '<div class="row"><span class="k">{fun JZLANG("模块 / 方法")}</span><span class="v">'
+                    + escapeHtml(d.module || '-') + ' / ' + escapeHtml(d.action || '-') + '</span></div>';
+                html += '<div class="row"><span class="k">{fun JZLANG("操作对象")}</span><span class="v">'
+                    + escapeHtml(d.title || '-') + (d.targetid ? '{fun JZLANG("（ID ")}' + d.targetid + '{fun JZLANG("）")}' : '') + '</span></div>';
+                html += '<div class="row"><span class="k">{fun JZLANG("IP 地址")}</span><span class="v">' + escapeHtml(d.ip || '-') + '</span></div>';
+                html += '<div class="row"><span class="k">{fun JZLANG("操作时间")}</span><span class="v">' + escapeHtml(d.time || '-') + '</span></div>';
+                html += '<div class="row"><span class="k">{fun JZLANG("变更摘要")}</span><span class="v">' + escapeHtml(d.summary || '-') + '</span></div>';
+                if (d.errmsg) {
+                    html += '<div class="row"><span class="k">{fun JZLANG("失败原因")}</span><span class="v jz-log-fail">' + escapeHtml(d.errmsg) + '</span></div>';
+                }
+
+                if (d.diffs && d.diffs.length) {
+                    html += '<div class="jz-tip-line" style="margin-top:14px;">'
+                        + '{fun JZLANG("共")} ' + d.diffs.length + ' {fun JZLANG("个字段发生变化：")}</div>';
+                    html += '<table class="jz-diff-table"><thead><tr>'
+                        + '<th style="width:120px;">{fun JZLANG("字段")}</th><th>{fun JZLANG("变更前")}</th><th>{fun JZLANG("变更后")}</th>'
+                        + '</tr></thead><tbody>';
+                    d.diffs.forEach(function (x) {
+                        html += '<tr>'
+                            + '<td class="fname">' + escapeHtml(x.label || x.field)
+                            + '<div style="color:#999;font-weight:400;font-size:11px;">' + escapeHtml(x.field) + '</div></td>'
+                            + '<td class="old">' + (x.oldvalue === '' ? '<em style="color:#bbb;">({fun JZLANG("空")})</em>' : escapeHtml(x.oldvalue)) + '</td>'
+                            + '<td class="new">' + (x.newvalue === '' ? '<em style="color:#bbb;">({fun JZLANG("空")})</em>' : escapeHtml(x.newvalue)) + '</td>'
+                            + '</tr>';
+                    });
+                    html += '</tbody></table>';
+                } else {
+                    html += '<div class="jz-tip-line" style="margin-top:12px;">{fun JZLANG("该操作无字段级差异记录。")}</div>';
+                }
+                html += '</div>';
+
+                layer.open({
+                    type: 1
+                    , title: '{fun JZLANG("操作日志详情")}'
+                    , area: ['760px', '72%']
+                    , content: html
+                    , shadeClose: true
+                    , maxmin: true
+                });
+            }, 'json');
+        }
+    });
+
+    // 搜索（lay-submit 与其它列表页一致，支持回车提交）
+    form.on('submit(search)', function (data) {
+        doSearch();
+        return false;
+    });
+
+    function doSearch() {
+        tableObj.reload({
+            where: {
+                logtype: $('#f_logtype').val()
+                , module: $('#f_module').val()
+                , adminname: $('#f_adminname').val()
+                , ip: $('#f_ip').val()
+                , keyword: $('#f_keyword').val()
+                , start: $('#f_start').val()
+                , end: $('#f_end').val()
+            }
+            , page: { curr: 1 }
+        });
+    }
+
+    $('#btnReset').on('click', function () {
+        $('#f_logtype').val(''); $('#f_module').val(''); $('#f_adminname').val('');
+        $('#f_ip').val(''); $('#f_keyword').val(''); $('#f_start').val(''); $('#f_end').val('');
+        form.render('select');
+        doSearch();
+    });
+
+    // 清理历史
+    // 注意：请求路径必须是 del.html —— 框架从 URL 路径解析 controller/action，
+    // ?a=del 这种参数式写法会被当成 index 的普通参数，请求根本到不了 del 方法，
+    // 表现就是「点了没反应」。
+    $('#btnClean').on('click', function () {
+        layer.open({
+            type: 1
+            , title: '{fun JZLANG("清理历史日志")}'
+            , area: ['420px', 'auto']
+            , btn: ['{fun JZLANG("确认清理")}', '{fun JZLANG("取消")}']
+            , content:
+                '<div style="padding:16px 20px;font-size:13px;line-height:1.9;color:#555">'
+                + '<label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer">'
+                + '  <input type="radio" name="jz-clean-mode" value="days" checked>'
+                + '  {fun JZLANG("只保留最近")} <input type="number" id="jz-clean-days" value="90" min="1" '
+                + '    style="width:64px;height:28px;border:1px solid #e3e6ec;border-radius:4px;padding:0 6px"> {fun JZLANG("天")}'
+                + '</label>'
+                + '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#ff5722">'
+                + '  <input type="radio" name="jz-clean-mode" value="all">'
+                + '  {fun JZLANG("清空全部日志（不可恢复）")}'
+                + '</label>'
+                + '<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #eee;color:#aaa;font-size:12px">'
+                + '  {fun JZLANG("清理只针对历史记录，不影响日志功能继续记录。")}'
+                + '</div>'
+                + '</div>'
+            , yes: function (idx) {
+                var mode = $('input[name="jz-clean-mode"]:checked').val();
+                var payload;
+                var tip;
+                if (mode === 'all') {
+                    payload = { all: 1 };
+                    tip = '{fun JZLANG("确定清空全部日志？此操作不可恢复。")}';
+                } else {
+                    var days = parseInt($('#jz-clean-days').val(), 10);
+                    if (!days || days <= 0) {
+                        layer.msg('{fun JZLANG("请输入大于 0 的天数")}', { icon: 2 });
+                        return;
+                    }
+                    payload = { days: days };
+                    tip = '{fun JZLANG("确定清理")} ' + days + ' {fun JZLANG("天之前的日志？此操作不可恢复。")}';
+                }
+                layer.confirm(tip, function (cidx) {
+                    $.post('del.html', payload, function (res) {
+                        layer.close(cidx);
+                        layer.close(idx);
+                        if (res && res.code === 0) {
+                            layer.msg(res.msg || '{fun JZLANG("清理完成")}', { icon: 1 });
+                            doSearch();
+                        } else {
+                            layer.msg((res && res.msg) || '{fun JZLANG("清理失败")}', { icon: 2 });
+                        }
+                    }, 'json').fail(function () {
+                        layer.close(idx);
+                        layer.msg('{fun JZLANG("请求失败，请重试")}', { icon: 2 });
+                    });
+                });
+            }
+        });
+    });
+});
+</script>
+</body>
+</html>

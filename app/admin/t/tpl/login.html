@@ -1,0 +1,191 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="renderer" content="webkit|ie-comp|ie-stand">
+	<meta name="X-UA-Compatible" content="IE=edge,chrome=1">
+	{include="style"}
+	<script src="/static/common/md5.js" charset="utf-8"></script>
+	{if(isset($rsa_public_key))}<script src="/static/common/jsencrypt.min.js" charset="utf-8"></script>{/if}
+	<link rel="stylesheet" href="/static/common/css/login-viz.css?v=1">
+	<style>
+		/* 接管 xadmin.css 里旧的登录页样式（.login-bg / .login 等），
+		   登录页改由 login-viz.css 独立控制，不影响其他后台页面。
+		   注意：不要给 html/body 设 height:100% —— 那会让内容高度被锁死，
+		   100vh 与文档高度不一致时底部会露出一条空隙。 */
+		html {
+			width: 100%;
+			height: auto;
+			min-height: 100%;
+			margin: 0;
+			padding: 0;
+			background: #0a0e1a;
+		}
+		body.login-bg {
+			width: 100%;
+			height: auto;
+			min-height: 100%;
+			margin: 0;
+			padding: 0;
+			background: #0a0e1a;
+			overflow: hidden;
+		}
+		/* 旧结构保留但隐藏，防止 style.css 的其它规则干扰布局 */
+		.login { display: none; }
+		/* 关键：xadmin.css 里的 .login-bg:after 是一个 z-index:2 的模糊遮罩层，
+		   会把 body 背景 inherit 进来形成脏色块。登录页改用独立背景层，必须禁用。 */
+		body.login-bg:after {
+			display: none !important;
+			content: none !important;
+		}
+	</style>
+</head>
+<body class="login-bg">
+
+	<!-- 背景层：极光渐变 + 网格 + 粒子连线 + 扫描光带 -->
+	<div class="jz-login-page">
+		<div class="jz-login-aurora"></div>
+		<div class="jz-login-grid"></div>
+		<canvas class="jz-login-canvas" id="jzLoginCanvas"></canvas>
+		<div class="jz-login-scan"></div>
+
+		<div class="jz-login-wrap">
+			<div class="jz-login-card">
+
+				<div class="jz-login-brand">
+					<div class="jz-login-brand__icon">
+						<i class="layui-icon layui-icon-console jzicon"></i>
+					</div>
+					<div class="jz-login-brand__text">
+						<h1 class="jz-login-title">{fun JZLANG('后台管理登录')}</h1>
+						<p class="jz-login-sub">WEIYI CMS ADMIN</p>
+					</div>
+				</div>
+
+				<div class="jz-login-divider"></div>
+
+				<form method="post" class="layui-form" id="jzLoginForm" onsubmit="return false;">
+
+					<div class="jz-login-field">
+						<span class="jz-login-field__icon"><i class="layui-icon layui-icon-username"></i></span>
+						<input name="username" type="text" class="jz-login-input layui-input"
+							placeholder="{fun JZLANG('请输入用户名')}" lay-verify="required" autocomplete="username">
+					</div>
+
+					<div class="jz-login-field">
+						<span class="jz-login-field__icon"><i class="layui-icon layui-icon-password"></i></span>
+						<input name="password" type="password" class="jz-login-input layui-input"
+							placeholder="{fun JZLANG('请输入密码')}" lay-verify="required" autocomplete="current-password">
+						<span class="jz-login-eye" id="jzEye" title="{fun JZLANG('显示密码')}" aria-label="{fun JZLANG('显示密码')}" role="button" tabindex="0">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M1.6 12S5 5.5 12 5.5 22.4 12 22.4 12 19 18.5 12 18.5 1.6 12 1.6 12z"></path>
+								<circle cx="12" cy="12" r="3.2"></circle>
+								<line class="jz-eye-slash" x1="4" y1="20" x2="20" y2="4"></line>
+							</svg>
+						</span>
+					</div>
+
+					{if($webconf['closeadminvercode']!=1)}
+					<div class="jz-login-captcha">
+						<div class="jz-login-field">
+							<span class="jz-login-field__icon"><i class="layui-icon layui-icon-vercode"></i></span>
+							<input name="vercode" type="text" class="jz-login-input layui-input"
+								placeholder="{fun JZLANG('验证码')}" lay-verify="required" autocomplete="off">
+						</div>
+						<img id="vercodeimg" src="{fun U('vercode')}" alt="{fun JZLANG('点击刷新验证码')}"
+							title="{fun JZLANG('点击刷新验证码')}">
+					</div>
+					{/if}
+
+					<input name="cache" id="cache" type="hidden" value="">
+
+					<button type="submit" class="jz-login-btn" lay-submit lay-filter="login" id="jzLoginBtn">
+						{fun JZLANG('登 录')}
+					</button>
+				</form>
+
+				<div class="jz-login-tip">
+					<span class="jz-login-tip__icon"><i class="layui-icon layui-icon-auz"></i></span>
+					<span>{fun JZLANG('登录密码已启用加密传输；若连续登录失败，请稍后重试或联系管理员重置。')}</span>
+				</div>
+
+				<div class="jz-login-foot">
+					&copy; {fun date('Y')} {fun webConf('web_name')} &nbsp;|&nbsp; Powered by {fun JZLANG('WeiyiCMS')}
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<script src="/static/common/js/login-viz.js?v=1"></script>
+	<script>
+	$(function () {
+		$(document).on('click', '#vercodeimg', function () {
+			$(this).attr('src', "{fun U('vercode')}?" + Math.random());
+		});
+		if (top.location != self.location) {
+			top.location = self.location;
+		}
+
+		$("#cache").val(Math.random());
+
+		// 视觉增强：粒子背景 + 密码可见切换
+		if (window.JzLoginViz) {
+			JzLoginViz.init('#jzLoginCanvas');
+			JzLoginViz.togglePassword('input[name="password"]', '#jzEye');
+		}
+
+		layui.use(['form', 'layer'], function () {
+			var form = layui.form, layer = layui.layer;
+
+			form.on('select(lang)', function (data) {
+				var url = window.location.href;
+				var url_ = url.split('?');
+				var aurl = url_[0];
+				if (data.value != '') {
+					window.location.href = aurl + '?l=' + data.value;
+				}
+			});
+
+			// 监听提交
+			form.on('submit(login)', function (data) {
+				var btn = document.getElementById('jzLoginBtn');
+				if (window.JzLoginViz) { JzLoginViz.busy(btn, true); }
+
+				var pwd = hex_md5(data.field.password);
+				// 安全加固：登录页带出 RSA 公钥时，对 md5 后的密码再做 RSA 加密传输
+				//（服务端解密后走原校验，存量密码不受影响）
+				var RSA_PUB = '';
+				{if(isset($rsa_public_key))}RSA_PUB = '{$rsa_public_key}';{/if}
+				if (RSA_PUB !== '') {
+					try {
+						var jzRsa = new JSEncrypt();
+						jzRsa.setPublicKey(RSA_PUB);
+						var enc = jzRsa.encrypt(pwd);
+						if (enc !== false && enc !== null) { pwd = enc; }
+					} catch (e) {}
+				}
+				data.field.password = pwd;
+
+				$.post("{fun U('Login/index')}", data.field, function (res) {
+					var res = (typeof res === 'string') ? JSON.parse(res) : res;
+					if (res.code == 1) {
+						if (window.JzLoginViz) { JzLoginViz.busy(btn, false); }
+						var src = '{fun U('vercode')}?' + Math.random();
+						$("#vercodeimg").attr('src', src);
+						layer.msg(res.msg);
+					} else {
+						layer.msg(res.msg, { icon: 6, time: 1200 }, function () {
+							window.location.href = "{fun U('Index/index')}";
+						});
+					}
+				});
+				return false;
+			});
+		});
+	});
+	</script>
+
+</body>
+</html>

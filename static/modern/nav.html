@@ -1,0 +1,101 @@
+<!-- Modern Navigation Bar Start -->
+<nav class="m-navbar" id="mNavbar">
+  <div class="m-container">
+    <div class="m-navbar-inner">
+      <ul class="m-nav-menu">
+        <li class="m-nav-item {if($ishome)}active{/if}">
+          <a href="/" class="m-nav-link">
+            <span>首页</span>
+          </a>
+        </li>
+        {foreach $classtypedata as $v}
+        {if($v['pid']==0 && $v['isshow']==1)}
+          {if($v['haschild'])}
+          <li class="m-nav-item m-has-dropdown {if(isset($type) && ($v['id']==$type['id'] || $v['id']==$type['pid']))}active{/if}">
+            <a href="{$v['url']}" class="m-nav-link">
+              <span>{$v['classname']}</span>
+              <svg class="m-nav-arrow" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+            </a>
+            <div class="m-nav-dropdown">
+              {foreach $v['children']['list'] as $vv}
+              <a href="{$vv['url']}" class="m-dropdown-item {if(isset($type) && $vv['id']==$type['id'])}active{/if}">
+                <span>{$vv['classname']}</span>
+              </a>
+              {/foreach}
+            </div>
+          </li>
+          {else}
+          <li class="m-nav-item {if(isset($type) && $v['id']==$type['id'])}active{/if}">
+            <a href="{$v['url']}" class="m-nav-link">
+              <span>{$v['classname']}</span>
+            </a>
+          </li>
+          {/if}
+        {/if}
+        {/foreach}
+      </ul>
+
+      <!-- Quick Feature Pill -->
+      <div class="m-navbar-right-tag d-none d-lg-flex">
+        <span class="m-glow-tag">⚡ 极速非阻塞响应</span>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- Modern Navigation Bar End -->
+
+<!-- Mobile Navigation Drawer Overlay & Panel -->
+<div class="m-drawer-overlay" id="mDrawerOverlay" onclick="toggleMobileDrawer(false)"></div>
+<div class="m-drawer" id="mDrawer">
+  <div class="m-drawer-header">
+    <a href="/" class="m-brand">
+      {if(isset($webconf['web_logo']) && $webconf['web_logo'])}
+      <img src="{$webconf['web_logo']}" alt="{$webconf['web_name']}" class="m-brand-logo" />
+      {else}
+      <span class="m-brand-text" style="color:#fff;">{zfc:config name="web_name"}</span>
+      {/if}
+    </a>
+    <button type="button" class="m-drawer-close" onclick="toggleMobileDrawer(false)" aria-label="关闭菜单">
+      <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  </div>
+  <div class="m-drawer-body">
+    <nav class="m-drawer-nav">
+      <ul class="m-drawer-list">
+        <li class="m-drawer-item {if($ishome)}active{/if}">
+          <a href="/" class="m-drawer-link">首页</a>
+        </li>
+        {foreach $classtypedata as $v}
+        {if($v['pid']==0 && $v['isshow']==1)}
+          {if($v['haschild'])}
+          <li class="m-drawer-item m-drawer-collapse">
+            <div class="m-drawer-link-group">
+              <a href="{$v['url']}" class="m-drawer-link">{$v['classname']}</a>
+              <button type="button" class="m-drawer-arrow" onclick="this.parentElement.parentElement.classList.toggle('open')">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+              </button>
+            </div>
+            <ul class="m-drawer-sublist">
+              {foreach $v['children']['list'] as $vv}
+              <li><a href="{$vv['url']}" class="m-drawer-sublink">{$vv['classname']}</a></li>
+              {/foreach}
+            </ul>
+          </li>
+          {else}
+          <li class="m-drawer-item {if(isset($type) && $v['id']==$type['id'])}active{/if}">
+            <a href="{$v['url']}" class="m-drawer-link">{$v['classname']}</a>
+          </li>
+          {/if}
+        {/if}
+        {/foreach}
+      </ul>
+    </nav>
+    <div class="m-drawer-footer">
+      {if($islogin)}
+      <a href="/user/index" class="m-btn m-btn-primary m-btn-block">进入个人中心</a>
+      {else}
+      <button type="button" class="m-btn m-btn-primary m-btn-block" onclick="toggleMobileDrawer(false);openAuthModal('login')">登录 / 注册</button>
+      {/if}
+    </div>
+  </div>
+</div>

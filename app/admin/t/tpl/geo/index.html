@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	{include="style"}
+	<style>
+		.geo-hero{
+			background:linear-gradient(135deg,#1e3c72 0%,#2a5298 100%);
+			color:#fff;border-radius:8px;padding:22px 26px;margin-bottom:18px;
+		}
+		.geo-hero h2{margin:0 0 8px;font-size:19px;font-weight:600;}
+		.geo-hero p{margin:0;font-size:13px;line-height:1.8;opacity:.92;}
+		.geo-score{
+			display:flex;align-items:center;gap:20px;margin-top:16px;flex-wrap:wrap;
+		}
+		.geo-score__num{
+			font-size:40px;font-weight:700;line-height:1;
+		}
+		.geo-score__bar{
+			flex:1;min-width:200px;height:10px;background:rgba(255,255,255,.25);
+			border-radius:6px;overflow:hidden;
+		}
+		.geo-score__fill{height:100%;background:#52d16c;border-radius:6px;transition:width .4s;}
+		.geo-score__fill.warn{background:#f0a020;}
+		.geo-score__fill.bad{background:#e64a4a;}
+		.geo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px;}
+		.geo-card{
+			border:1px solid #e6e6e6;border-radius:6px;padding:14px 16px;background:#fff;
+		}
+		.geo-card__title{font-size:14px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+		.geo-card__desc{font-size:12px;color:#888;line-height:1.7;}
+		.geo-card__fix{font-size:12px;color:#e6a23c;margin-top:6px;line-height:1.7;}
+		.geo-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;}
+		.geo-dot.ok{background:#52c41a;}
+		.geo-dot.no{background:#f5222d;}
+		.geo-tag{
+			display:inline-block;font-size:11px;padding:1px 7px;border-radius:3px;
+			background:#f0f4fa;color:#5a7184;margin-left:6px;
+		}
+		.geo-btnrow{margin:14px 0 4px;display:flex;gap:10px;flex-wrap:wrap;}
+		.geo-preview{
+			background:#f7f8fa;border:1px solid #e6e6e6;border-radius:6px;padding:14px;
+			font-size:12px;line-height:1.9;max-height:460px;overflow:auto;white-space:pre-wrap;
+			font-family:Consolas,Monaco,monospace;
+		}
+		.geo-hint{
+			background:#f0f9eb;border-left:3px solid #52c41a;padding:10px 14px;
+			font-size:12px;color:#5a7184;line-height:1.9;border-radius:3px;margin-bottom:14px;
+		}
+	</style>
+</head>
+<body>
+<div class="x-nav">
+	<span class="layui-breadcrumb">
+		<a><cite>{fun JZLANG('首页')}</cite></a>
+		<a><cite>{fun JZLANG('系统设置')}</cite></a>
+		<a><cite>GEO 优化</cite></a>
+	</span>
+</div>
+
+<div class="x-body layui-anim layui-anim-up">
+
+	<div class="geo-hero">
+		<h2>GEO（生成式引擎优化）控制台</h2>
+		<p>
+			让 ChatGPT、Claude、Perplexity、Gemini、豆包等 AI 搜索引擎与 Agent 能够<b>准确理解</b>本站内容、<b>放心引用</b>本站观点。<br>
+			与 SEO 争排名不同，GEO 争的是"被 AI 引用进答案里"。核心手段：结构化数据（JSON-LD）、答案前置、实体权威、机器可读入口（llms.txt）。
+		</p>
+		<div class="geo-score">
+			<div class="geo-score__num" id="geoScoreNum">--</div>
+			<div style="flex:1;min-width:220px;">
+				<div class="geo-score__bar"><div class="geo-score__fill" id="geoScoreFill" style="width:0%"></div></div>
+				<div style="font-size:12px;margin-top:6px;opacity:.9;" id="geoScoreText">检测中…</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="geo-btnrow">
+		<button class="layui-btn layui-btn-normal" id="btnGenLlms">
+			<i class="layui-icon layui-icon-release"></i> 生成 llms.txt
+		</button>
+		<button class="layui-btn layui-btn-primary" id="btnGenRobots">
+			<i class="layui-icon layui-icon-set"></i> 重新生成 robots.txt（放行 AI 爬虫）
+		</button>
+		<button class="layui-btn layui-btn-warm" id="btnRecheck">
+			<i class="layui-icon layui-icon-refresh"></i> 重新检测
+		</button>
+	</div>
+
+	<div class="geo-hint">
+		<strong>使用顺序建议：</strong>① 先到「系统设置 → AI/GEO优化」填写机构名称、简介、Logo、实体同构链接、默认作者 —— 这是 AI 建立"你是谁"认知的基础，缺失会让引用价值大幅下降；
+		② 再点上方「生成 llms.txt」；③ 最后把「检测结果」里标红的项逐个处理完。
+	</div>
+
+	<div id="geoReport"></div>
+
+</div>
+
+<script>
+layui.use(['jquery','layer'], function(){
+	var $ = layui.jquery, layer = layui.layer;
+
+	// 加载检测报告
+	function loadReport(){
+		$.get("{fun U('Geo/check')}", {ajax:1}, function(res){
+			if (typeof res === 'string') { try { res = JSON.parse(res); } catch(e){} }
+			if(res.code!==0){ layer.alert(res.msg,{icon:5}); return; }
+			render(res.data);
+		});
+	}
+
+	function render(d){
+		// 分数
+		var score = d.score;
+		var fill = $('#geoScoreFill');
+		fill.css('width', score+'%');
+		fill.removeClass('warn bad');
+		if(score<60) fill.addClass('bad');
+		else if(score<85) fill.addClass('warn');
+		$('#geoScoreNum').text(score);
+		$('#geoScoreText').text('就绪度 '+score+' 分（'+d.pass+'/'+d.total+' 项通过）'
+			+ (d.highFail>0 ? '，其中 '+d.highFail+' 项高优先级未完成' : '，高优先级项全部完成'));
+
+		// 分组渲染
+		var groups = {}, order = [];
+		for(var i=0;i<d.items.length;i++){
+			var it = d.items[i];
+			if(!groups[it.group]){ groups[it.group]=[]; order.push(it.group); }
+			groups[it.group].push(it);
+		}
+		var html = '';
+		for(var g=0;g<order.length;g++){
+			var name = order[g];
+			var list = groups[name];
+			html += '<div class="layui-card" style="margin-top:14px;"><div class="layui-card-body">';
+			html += '<div style="font-size:15px;font-weight:600;margin-bottom:4px;">'+name+'</div>';
+			html += '<div class="geo-grid">';
+			for(var k=0;k<list.length;k++){
+				var it = list[k];
+				html += '<div class="geo-card">';
+				html += '<div class="geo-card__title"><span class="geo-dot '+(it.ok?'ok':'no')+'"></span>'+it.name;
+				if(it.level=='high') html += '<span class="geo-tag">高优先级</span>';
+				else if(it.level=='mid') html += '<span class="geo-tag">中</span>';
+				html += '</div>';
+				html += '<div class="geo-card__desc">'+it.detail+'</div>';
+				if(!it.ok) html += '<div class="geo-card__fix">→ '+it.fix+'</div>';
+				html += '</div>';
+			}
+			html += '</div></div></div>';
+		}
+		$('#geoReport').html(html);
+	}
+
+	// 生成 llms.txt
+	$('#btnGenLlms').on('click', function(){
+		var btn = $(this);
+		btn.addClass('layui-btn-disabled').attr('disabled', true);
+		layer.load(2, {shade:0.15});
+		$.post("{fun U('Geo/llmstxt')}", {ajax:1}, function(res){
+			layer.closeAll();
+			btn.removeClass('layui-btn-disabled').attr('disabled', false);
+			if (typeof res === 'string') { try { res = JSON.parse(res); } catch(e){} }
+			if(res.code===0){
+				var details = [];
+				if(res.data && res.data.length){
+					for(var i=0;i<res.data.length;i++){ details.push(res.data[i].msg); }
+				}
+				layer.alert(details.join('<br>') || res.msg, {icon:6, title:'生成完成'}, function(layerIndex){
+					// layui 的 alert 第三参数会被当作 yes 回调，
+					// 一旦提供 yes，layer 就不再自动关闭，必须自己调 layer.close
+					layer.close(layerIndex);
+					loadReport();
+				});
+			}else{
+				layer.alert(res.msg,{icon:5});
+			}
+		});
+	});
+
+	// 重新生成 robots.txt
+	$('#btnGenRobots').on('click', function(){
+		$.post("{fun U('Geo/robots')}", {}, function(res){
+			if (typeof res === 'string') { try { res = JSON.parse(res); } catch(e){} }
+			if(res.code===0){
+				layer.msg(res.msg,{icon:6}, function(){ loadReport(); });
+			}else{
+				layer.alert(res.msg,{icon:5});
+			}
+		});
+	});
+
+	$('#btnRecheck').on('click', function(){
+		layer.load(2, {shade:0.15});
+		loadReport();
+		setTimeout(function(){ layer.closeAll(); }, 300);
+	});
+
+	loadReport();
+});
+</script>
+</body>
+</html>

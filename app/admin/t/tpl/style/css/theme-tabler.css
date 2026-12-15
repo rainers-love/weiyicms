@@ -1,0 +1,804 @@
+/**
+ * WeiyiCMS - 清新明亮现代化管理界面主题 (theme-tabler.css)
+ * 纯白明亮 (Pure White & Light Airy) + 柔和极细边框 (Subtle Hairlines) + 科技蓝 (Tailwind Blue)
+ * 专治暗沉色彩与生硬重线条，呈现通透、轻盈、舒适的视觉体验
+ */
+
+:root {
+  /* 主色调与功能色 */
+  --wy-primary: #2563eb;
+  --wy-primary-hover: #1d4ed8;
+  --wy-primary-light: #eff6ff;
+  --wy-primary-subtle: #dbeafe;
+  --wy-success: #10b981;
+  --wy-warning: #f59e0b;
+  --wy-danger: #ef4444;
+  --wy-info: #0ea5e9;
+
+  /* 背景体系：纯净白与极浅冷灰底 */
+  --wy-bg-page: #f8fafc;
+  --wy-bg-card: #ffffff;
+  --wy-bg-hover: #f1f5f9;
+  --wy-bg-active: #eff6ff;
+
+  /* 边框体系：极其柔和的浅浅分界线，拒绝重线条 */
+  --wy-border-light: #f1f5f9;
+  --wy-border-medium: #e2e8f0;
+  --wy-border-focus: #3b82f6;
+
+  /* 文字体系：舒适对比度，深浅适中 */
+  --wy-text-title: #0f172a;
+  --wy-text-main: #334155;
+  --wy-text-muted: #64748b;
+  --wy-text-light: #94a3b8;
+
+  /* 阴影体系：轻微浮空，通透无脏感 */
+  --wy-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  --wy-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+  --wy-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+  --wy-shadow-pop: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+}
+
+/* 全局基础重置与排版 */
+body {
+  background-color: var(--wy-bg-page) !important;
+  color: var(--wy-text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  -webkit-font-smoothing: antialiased;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* 滚动条极简化美化 */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #e2e8f0;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #cbd5e1;
+}
+
+/* =========================================================================
+   1. 顶部导航栏 (Header) —— 纯白明亮、通透清爽
+   ========================================================================= */
+.container {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid var(--wy-border-light) !important;
+  height: 54px !important;
+  box-shadow: var(--wy-shadow-xs) !important;
+  display: flex !important;
+  align-items: center;
+  padding: 0 20px !important;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1000;
+}
+
+/* Logo 标识 */
+.container .logo,
+.container .logo a {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--wy-text-title) !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 54px !important;
+  padding-left: 0 !important;
+}
+
+.container .logo a:hover {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.container .logo a::before {
+  content: "WY";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+}
+
+/* 折叠/展开侧边栏按钮 */
+.container .left_open {
+  margin-left: 16px;
+  line-height: 54px !important;
+}
+
+.container .left_open i {
+  color: var(--wy-text-muted) !important;
+  font-size: 18px !important;
+  padding: 6px;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.container .left_open i:hover {
+  color: var(--wy-primary) !important;
+  background-color: var(--wy-bg-hover);
+}
+
+/* 顶部快速导航 (左侧) */
+.container .layui-nav.left {
+  background-color: transparent !important;
+  height: 54px !important;
+  line-height: 54px !important;
+  padding: 0 !important;
+  margin-left: 12px;
+}
+
+.container .layui-nav .layui-nav-item {
+  line-height: 54px !important;
+  margin: 0 3px;
+}
+
+.container .layui-nav.left .layui-nav-item a {
+  color: var(--wy-text-main) !important;
+  font-size: 13.5px !important;
+  font-weight: 500;
+  padding: 0 12px !important;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.container .layui-nav.left .layui-nav-item a:hover {
+  color: var(--wy-primary) !important;
+  background-color: var(--wy-bg-hover) !important;
+}
+
+/* 顶部操作区 (右侧) */
+.container .layui-nav.right {
+  background-color: transparent !important;
+  height: 54px !important;
+  line-height: 54px !important;
+  padding: 0 !important;
+}
+
+.container .layui-nav.right .layui-nav-item {
+  line-height: 54px !important;
+  margin: 0 4px;
+}
+
+.container .layui-nav.right .layui-nav-item a {
+  color: var(--wy-text-main) !important;
+  font-size: 13px !important;
+  font-weight: 500;
+  padding: 0 10px !important;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.container .layui-nav.right .layui-nav-item a:hover {
+  color: var(--wy-primary) !important;
+  background-color: var(--wy-bg-hover) !important;
+}
+
+.container .layui-nav.right .layui-nav-item a i.jzicon {
+  color: var(--wy-text-muted);
+  font-size: 16px;
+  margin-right: 6px;
+  transition: color 0.15s ease;
+}
+
+.container .layui-nav.right .layui-nav-item a:hover i.jzicon {
+  color: var(--wy-primary);
+}
+
+/* 清理缓存药丸按钮 */
+#btn-top-cleancache {
+  background-color: #f8fafc !important;
+  border: 1px solid var(--wy-border-medium) !important;
+  padding: 5px 12px !important;
+  line-height: 22px !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  color: var(--wy-text-main) !important;
+  font-weight: 500;
+  font-size: 12.5px !important;
+  transition: all 0.15s ease;
+}
+
+#btn-top-cleancache:hover {
+  background-color: var(--wy-primary-light) !important;
+  border-color: #bfdbfe !important;
+  color: var(--wy-primary) !important;
+  transform: translateY(-1px);
+}
+
+#btn-top-cleancache i {
+  color: var(--wy-primary) !important;
+}
+
+/* 下拉菜单面板 */
+.container .layui-nav-child {
+  top: 56px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--wy-border-light) !important;
+  box-shadow: var(--wy-shadow-pop) !important;
+  padding: 6px 0 !important;
+  background-color: #ffffff !important;
+}
+
+.container .layui-nav-child dd a {
+  color: var(--wy-text-main) !important;
+  font-size: 13px !important;
+  padding: 8px 16px !important;
+  display: block;
+}
+
+.container .layui-nav-child dd a:hover {
+  background-color: var(--wy-primary-light) !important;
+  color: var(--wy-primary) !important;
+}
+
+/* =========================================================================
+   2. 左侧侧边栏 (Sidebar) —— 彻底告别黑色暗沉，纯净亮白
+   ========================================================================= */
+.left-nav,
+.layui-side {
+  background-color: #ffffff !important;
+  border-right: 1px solid var(--wy-border-light) !important;
+  top: 54px !important;
+  width: 220px !important;
+  box-shadow: none !important;
+  transition: all 0.2s ease-in-out;
+}
+
+.left-nav #side-nav {
+  padding: 14px 10px !important;
+  background-color: #ffffff !important;
+}
+
+/* 导航根列表 */
+.left-nav #nav {
+  background-color: #ffffff !important;
+}
+
+.left-nav #nav li {
+  margin-bottom: 2px;
+}
+
+.left-nav #nav li a {
+  color: var(--wy-text-main) !important;
+  border-radius: 8px;
+  padding: 9px 12px !important;
+  display: flex !important;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.left-nav #nav li a i:first-child {
+  font-size: 16px;
+  margin-right: 10px;
+  color: var(--wy-text-muted);
+  transition: color 0.15s ease;
+}
+
+.left-nav #nav li a i.nav_right {
+  color: var(--wy-text-light);
+  font-size: 12px;
+  margin-left: auto;
+  transition: transform 0.2s ease, color 0.15s ease;
+}
+
+/* 悬停状态：柔和高亮 */
+.left-nav #nav li a:hover {
+  background-color: var(--wy-bg-hover) !important;
+  color: var(--wy-primary) !important;
+}
+
+.left-nav #nav li a:hover i:first-child {
+  color: var(--wy-primary) !important;
+}
+
+/* 激活展开状态：清爽亮蓝底色药丸 */
+.left-nav #nav li.open > a,
+.left-nav #nav li.active > a {
+  background-color: var(--wy-primary-light) !important;
+  color: var(--wy-primary) !important;
+  font-weight: 600;
+}
+
+.left-nav #nav li.open > a i:first-child,
+.left-nav #nav li.active > a i:first-child {
+  color: var(--wy-primary) !important;
+}
+
+.left-nav #nav li.open > a i.nav_right {
+  color: var(--wy-primary) !important;
+  transform: rotate(90deg);
+}
+
+/* 二级子菜单：彻底杜绝深色方框，纯白通透 + 浅浅灰底高亮 */
+.left-nav #nav .sub-menu,
+.left-nav #nav li .sub-menu,
+ul.sub-menu,
+.sub-menu {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border-left: 2px solid var(--wy-border-medium) !important;
+  margin: 3px 0 6px 20px !important;
+  padding: 3px 0 3px 6px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.left-nav #nav .sub-menu li,
+.left-nav #nav li .sub-menu li,
+ul.sub-menu li,
+.sub-menu li {
+  margin-bottom: 2px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.left-nav #nav .sub-menu li a,
+.left-nav #nav li .sub-menu li a,
+ul.sub-menu li a,
+.sub-menu li a {
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+  color: var(--wy-text-muted) !important;
+  font-weight: 400 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  display: block !important;
+  transition: all 0.15s ease !important;
+}
+
+.left-nav #nav .sub-menu li a:hover,
+.left-nav #nav li .sub-menu li a:hover,
+ul.sub-menu li a:hover,
+.sub-menu li a:hover,
+ul.sub-menu li:hover,
+.left-nav #nav li .sub-menu li:hover {
+  color: var(--wy-primary) !important;
+  background: var(--wy-primary-light) !important;
+  background-color: var(--wy-primary-light) !important;
+}
+
+.left-nav #nav .sub-menu li a.active,
+.left-nav #nav li .sub-menu li a.active,
+.left-nav #nav .sub-menu li.current a,
+.left-nav #nav li .sub-menu li.current a,
+.left-nav #nav .current,
+.left-nav #nav li .current {
+  color: var(--wy-primary) !important;
+  background: var(--wy-primary-light) !important;
+  background-color: var(--wy-primary-light) !important;
+  font-weight: 600 !important;
+}
+
+/* =========================================================================
+   3. 内容区域容器与面包屑导航 —— 去除生硬线框、纯净通透
+   ========================================================================= */
+.page-content {
+  top: 54px !important;
+  left: 220px !important;
+  background-color: var(--wy-bg-page) !important;
+}
+
+/* 标签页导航栏 */
+.layui-tab.layui-tab-card {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.layui-tab-title {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid var(--wy-border-light) !important;
+  height: 42px !important;
+  line-height: 42px !important;
+  padding: 0 16px !important;
+}
+
+.layui-tab-title li {
+  font-size: 13px !important;
+  line-height: 40px !important;
+  color: var(--wy-text-muted) !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  padding: 0 16px !important;
+  transition: all 0.15s ease;
+}
+
+.layui-tab-title li:hover {
+  color: var(--wy-text-title) !important;
+}
+
+.layui-tab-title .layui-this {
+  color: var(--wy-primary) !important;
+  border-bottom: 2px solid var(--wy-primary) !important;
+  background-color: transparent !important;
+  font-weight: 600;
+}
+
+/* 面包屑导航栏 (.x-nav) —— 柔和浅边界 */
+.x-nav {
+  background: var(--wy-bg-card) !important;
+  border: 1px solid var(--wy-border-light) !important;
+  border-radius: 10px !important;
+  padding: 12px 18px !important;
+  margin: 16px 20px 0 20px !important;
+  box-shadow: var(--wy-shadow-xs) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.x-nav .layui-breadcrumb a {
+  color: var(--wy-text-muted) !important;
+  font-size: 13px;
+}
+
+.x-nav .layui-breadcrumb a:hover {
+  color: var(--wy-primary) !important;
+}
+
+.x-nav .layui-breadcrumb span[lay-separator] {
+  color: var(--wy-text-light);
+  margin: 0 8px;
+}
+
+/* 刷新小按钮 */
+.x-nav .layui-btn {
+  background-color: #f8fafc !important;
+  border: 1px solid var(--wy-border-medium) !important;
+  color: var(--wy-text-muted) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+.x-nav .layui-btn:hover {
+  color: var(--wy-primary) !important;
+  border-color: #bfdbfe !important;
+  background-color: var(--wy-primary-light) !important;
+}
+
+/* 内容卡片容器 (.x-body) —— 纯净白、柔和浅阴影 */
+.x-body {
+  background: var(--wy-bg-card) !important;
+  border: 1px solid var(--wy-border-light) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--wy-shadow-xs) !important;
+  padding: 24px !important;
+  margin: 16px 20px 24px 20px !important;
+}
+
+/* =========================================================================
+   4. 表格系统 (Modern Tables) —— 去除硬生生网格，改用极淡行分割
+   ========================================================================= */
+.layui-table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 1px solid var(--wy-border-light) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  margin: 16px 0 !important;
+  background-color: #ffffff;
+}
+
+.layui-table thead tr {
+  background-color: #f8fafc !important;
+}
+
+.layui-table th {
+  color: var(--wy-text-muted) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  padding: 12px 16px !important;
+  border-bottom: 1px solid var(--wy-border-light) !important;
+  border-right: none !important;
+  border-top: none !important;
+  border-left: none !important;
+}
+
+.layui-table td {
+  color: var(--wy-text-main) !important;
+  font-size: 13.5px !important;
+  padding: 12px 16px !important;
+  border-top: 1px solid var(--wy-border-light) !important;
+  border-bottom: none !important;
+  border-right: none !important;
+  border-left: none !important;
+}
+
+.layui-table tbody tr:hover {
+  background-color: #f8fafc !important;
+}
+
+/* Layui Table 渲染组件适配 */
+.layui-table-view {
+  border: 1px solid var(--wy-border-light) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: var(--wy-shadow-xs);
+}
+
+.layui-table-header {
+  border-bottom: 1px solid var(--wy-border-light) !important;
+  background-color: #f8fafc !important;
+}
+
+/* =========================================================================
+   5. 按钮系统 (Buttons) —— 清新明亮、圆角适中、无脏阴影
+   ========================================================================= */
+.layui-btn {
+  border-radius: 6px !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  transition: all 0.15s ease !important;
+  box-shadow: var(--wy-shadow-xs) !important;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.layui-btn:hover {
+  opacity: 0.94;
+  transform: translateY(-1px);
+  box-shadow: var(--wy-shadow-sm) !important;
+}
+
+.layui-btn-normal,
+.layui-btn {
+  background-color: var(--wy-primary) !important;
+  color: #ffffff !important;
+}
+
+.layui-btn-primary {
+  background-color: #ffffff !important;
+  border-color: var(--wy-border-medium) !important;
+  color: var(--wy-text-main) !important;
+}
+
+.layui-btn-primary:hover {
+  border-color: var(--wy-primary) !important;
+  color: var(--wy-primary) !important;
+  background-color: var(--wy-primary-light) !important;
+}
+
+.layui-btn-danger {
+  background-color: var(--wy-danger) !important;
+}
+
+.layui-btn-warm {
+  background-color: var(--wy-warning) !important;
+}
+
+.layui-btn-xs {
+  height: 26px !important;
+  line-height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  border-radius: 4px !important;
+}
+
+.layui-btn-sm {
+  height: 32px !important;
+  line-height: 32px !important;
+  padding: 0 14px !important;
+  font-size: 13px !important;
+}
+
+/* =========================================================================
+   6. 表单输入与控件 (Forms & Inputs) —— 极简柔和线条
+   ========================================================================= */
+.layui-input,
+.layui-select,
+.layui-textarea {
+  border: 1px solid var(--wy-border-medium) !important;
+  border-radius: 6px !important;
+  background-color: #ffffff !important;
+  color: var(--wy-text-title) !important;
+  font-size: 13.5px !important;
+  padding: 8px 12px !important;
+  transition: all 0.15s ease-in-out;
+}
+
+.layui-input:focus,
+.layui-select:focus,
+.layui-textarea:focus {
+  border-color: var(--wy-border-focus) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+  outline: none !important;
+}
+
+.layui-form-label {
+  color: var(--wy-text-main) !important;
+  font-weight: 500 !important;
+  font-size: 13.5px !important;
+  padding: 9px 15px !important;
+}
+
+.layui-form-mid {
+  color: var(--wy-text-muted) !important;
+  font-size: 12.5px !important;
+}
+
+/* =========================================================================
+   7. 徽章与标签 (Badges) —— 清新马卡龙马鞍浅底色
+   ========================================================================= */
+.layui-badge,
+.layui-badge-dot,
+.layui-badge-rim {
+  border-radius: 9999px !important;
+  padding: 2px 9px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+
+.layui-badge {
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+}
+
+.layui-badge-green,
+.layui-bg-green {
+  background-color: #d1fae5 !important;
+  color: #065f46 !important;
+}
+
+.layui-badge-blue,
+.layui-bg-blue {
+  background-color: #dbeafe !important;
+  color: #1e40af !important;
+}
+
+.layui-badge-red,
+.layui-bg-red {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+}
+
+.layui-badge-orange,
+.layui-bg-orange {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+}
+
+/* =========================================================================
+   8. 分页组件 (Pagination)
+   ========================================================================= */
+.layui-laypage a,
+.layui-laypage span {
+  border-radius: 6px !important;
+  border: 1px solid var(--wy-border-medium) !important;
+  margin: 0 3px !important;
+  color: var(--wy-text-muted) !important;
+  font-size: 13px !important;
+  padding: 0 12px !important;
+  height: 32px !important;
+  line-height: 30px !important;
+}
+
+.layui-laypage a:hover {
+  color: var(--wy-primary) !important;
+  border-color: var(--wy-primary) !important;
+  background-color: var(--wy-primary-light);
+}
+
+.layui-laypage .layui-laypage-curr .layui-laypage-em {
+  background-color: var(--wy-primary) !important;
+  border-radius: 6px !important;
+}
+
+/* =========================================================================
+   9. 统计概览卡片 (Welcome Stat Cards)
+   ========================================================================= */
+.stat-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: #ffffff;
+  border: 1px solid var(--wy-border-light);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--wy-shadow-xs);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--wy-shadow-sm);
+}
+
+.stat-card .stat-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--wy-text-muted);
+  margin-bottom: 4px;
+}
+
+.stat-card .stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--wy-text-title);
+  letter-spacing: -0.5px;
+}
+
+.stat-card .stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.stat-icon-blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.stat-icon-emerald {
+  background: #ecfdf5;
+  color: #10b981;
+}
+
+.stat-icon-amber {
+  background: #fffbeb;
+  color: #f59e0b;
+}
+
+.stat-icon-purple {
+  background: #f5f3ff;
+  color: #7c3aed;
+}
+
+/* =========================================================================
+   10. 栏目树形折叠图标与高亮 (.x-show)
+   ========================================================================= */
+.x-show {
+  cursor: pointer !important;
+  font-size: 15px !important;
+  margin-right: 6px !important;
+  color: #2563eb !important;
+  display: inline-block !important;
+  transition: transform 0.15s ease, color 0.15s ease !important;
+  vertical-align: middle;
+}
+
+.x-show:hover {
+  color: #1d4ed8 !important;
+  transform: scale(1.2) !important;
+}
+
+

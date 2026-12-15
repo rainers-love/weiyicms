@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	{include="style"}
+	<style>
+		.geo-hero{
+			background:linear-gradient(135deg,#1e3c72 0%,#2a5298 100%);
+			color:#fff;border-radius:8px;padding:22px 26px;margin-bottom:18px;
+		}
+		.geo-hero h2{margin:0 0 8px;font-size:19px;font-weight:600;}
+		.geo-hero p{margin:0;font-size:13px;line-height:1.8;opacity:.92;}
+		.geo-btnrow{margin:14px 0 4px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+		.geo-hint{
+			background:#f0f9eb;border-left:3px solid #52c41a;padding:10px 14px;
+			font-size:12px;color:#5a7184;line-height:1.9;border-radius:3px;margin-bottom:14px;
+		}
+		.geo-warn{
+			background:#fdf6ec;border-left:3px solid #e6a23c;padding:10px 14px;
+			font-size:12px;color:#5a7184;line-height:1.9;border-radius:3px;margin-bottom:14px;
+		}
+		.geo-filerow{
+			display:flex;align-items:center;gap:12px;padding:12px 16px;
+			border:1px solid #e6e6e6;border-radius:6px;margin-bottom:10px;background:#fff;flex-wrap:wrap;
+		}
+		.geo-filerow__name{font-size:14px;font-weight:600;font-family:Consolas,Monaco,monospace;}
+		.geo-filerow__desc{font-size:12px;color:#888;line-height:1.7;flex:1;min-width:200px;}
+		.geo-filerow__url{
+			font-size:12px;color:#5a7184;font-family:Consolas,Monaco,monospace;
+			word-break:break-all;
+		}
+		.geo-tag{
+			display:inline-block;font-size:11px;padding:1px 7px;border-radius:3px;
+			background:#f0f4fa;color:#5a7184;
+		}
+		.geo-tag.ok{background:#f0f9eb;color:#52c41a;}
+		.geo-tag.no{background:#fef0f0;color:#f5222d;}
+	</style>
+</head>
+<body>
+<div class="x-nav">
+	<span class="layui-breadcrumb">
+		<a><cite>{fun JZLANG('首页')}</cite></a>
+		<a><cite>GEO 优化</cite></a>
+		<a><cite>{fun JZLANG('生成llms.txt')}</cite></a>
+	</span>
+</div>
+
+<div class="x-body layui-anim layui-anim-up">
+
+	<div class="geo-hero">
+		<h2>生成机器可读文件（llms.txt）</h2>
+		<p>
+			<b>llms.txt</b> 是给 AI 爬虫读的站点索引（Markdown 格式），告诉大模型「这个站点是什么、有哪些核心页面、内容怎么组织」。<br>
+			它是 <b>llms.txt 规范</b>的落地入口，部分 AI 检索工具会优先读取它来构建站点认知。
+		</p>
+	</div>
+
+	<div class="geo-btnrow">
+		<button class="layui-btn layui-btn-normal" id="btnGen">
+			<i class="layui-icon layui-icon-release"></i> 立即生成
+		</button>
+		<span style="font-size:12px;color:#888;">
+			条数上限：索引 <input type="number" id="limit" value="300" style="width:80px;" class="layui-input" style="display:inline-block;height:30px;padding:0 6px;"> 条
+			／ 全文 <input type="number" id="fullLimit" value="200" style="width:80px;" class="layui-input" style="display:inline-block;height:30px;padding:0 6px;"> 条
+		</span>
+	</div>
+
+	<div class="geo-hint">
+		<strong>四个文件的分工：</strong>
+		<code>/llms.txt</code> 是站点索引（结构 + 核心内容）；
+		<code>/llms-full.txt</code> 是全量正文，供 AI 一次性读取；
+		<code>/llms-faq.txt</code> 是<b>常见问题汇总（Q/A 格式）</b> —— AI 检索系统最倾向直接复用这类问答，单独抽出来可显著降低它的抓取成本；
+		<code>/.well-known/llms.txt</code> 是规范定义的发现入口，内容同<code>/llms.txt</code>。<br>
+		<strong>建议：</strong>内容有更新后重新点一次「立即生成」。发布流程里可以加这一步。
+	</div>
+
+	<div class="geo-warn">
+		<strong>注意：</strong>生成的文件位于站点根目录。若根目录不可写会提示失败，请检查目录权限。
+		<code>llms-full.txt</code> 会包含正文内容，<b>请确认站点内容适合公开</b>（含内部内容时请调小「全文条数」或关闭该文件）。
+	</div>
+
+	<div id="geoFiles"></div>
+
+</div>
+
+<script>
+layui.use(['jquery','layer'], function(){
+	var $ = layui.jquery, layer = layui.layer;
+
+	var fileMeta = [
+		{name:'/llms.txt',desc:'站点索引，供 AI 爬虫快速了解站点结构与核心内容'},
+		{name:'/llms-full.txt',desc:'全量正文，供 AI 一次性读取完整内容（体积较大）'},
+		{name:'/llms-faq.txt',desc:'常见问题汇总（Q/A 格式），供 AI 直接抽取答案，无需逐页抓取'},
+		{name:'/.well-known/llms.txt',desc:'llms.txt 规范的发现入口，兼容不同 AI 工具的探测习惯'}
+	];
+
+	function render(list){
+		var html = '';
+		for(var i=0;i<fileMeta.length;i++){
+			var meta = fileMeta[i];
+			var info = list && list[i] ? list[i] : null;
+			var ok = info && info.code === 0;
+			html += '<div class="geo-filerow">';
+			html += '<span class="geo-tag '+(ok?'ok':'no')+'">'+(ok?'就绪':'未生成')+'</span>';
+			html += '<span class="geo-filerow__name">'+meta.name+'</span>';
+			html += '<span class="geo-filerow__desc">'+meta.desc+'</span>';
+			if(info){
+				html += '<span class="geo-filerow__url">'+info.msg+'</span>';
+			}
+			html += '</div>';
+		}
+		$('#geoFiles').html(html);
+	}
+
+	function load(){
+		$.post("{fun U('Geo/llmstxt')}", {ajax:1, probe:1}, function(res){
+			if (typeof res === 'string') { try { res = JSON.parse(res); } catch(e){} }
+			if(res.code!==0){ render(null); return; }
+			render(res.data);
+		});
+	}
+
+	$('#btnGen').on('click', function(){
+		var btn = $(this);
+		btn.addClass('layui-btn-disabled').attr('disabled', true);
+		layer.load(2, {shade:0.15});
+		$.post("{fun U('Geo/llmstxt')}", {
+			ajax:1,
+			limit: $('#limit').val(),
+			full_limit: $('#fullLimit').val()
+		}, function(res){
+			layer.closeAll();
+			btn.removeClass('layui-btn-disabled').attr('disabled', false);
+			if (typeof res === 'string') { try { res = JSON.parse(res); } catch(e){} }
+			if(res.code===0){
+				var details = [];
+				if(res.data && res.data.length){
+					for(var i=0;i<res.data.length;i++){ details.push(res.data[i].msg); }
+				}
+				layer.alert(details.join('<br>') || res.msg, {icon:6, title:'生成完成'}, function(layerIndex){
+					// layui 的 alert 第三参数会被当作 yes 回调，
+					// 一旦提供 yes，layer 就不再自动关闭，必须自己调 layer.close
+					layer.close(layerIndex);
+					load();
+				});
+			}else{
+				layer.alert(res.msg,{icon:5});
+			}
+		});
+	});
+
+	load();
+});
+</script>
+</body>
+</html>

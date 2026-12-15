@@ -1,0 +1,179 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+{include="banner"}
+
+<main class="m-main m-section-space">
+  <div class="m-container">
+    <div class="m-prod-detail-card">
+      <div class="m-prod-grid">
+        <!-- Gallery Section -->
+        <div class="m-prod-gallery">
+          <div class="m-prod-main-img-wrap">
+            <img id="mMainImg" src="{$zfc['litpic']}" alt="{$zfc['title']}" class="m-prod-main-img" />
+          </div>
+          {if($zfc['pictures'])}
+          {php $pictures = explode('||', $zfc['pictures']); /}
+          <div class="m-prod-thumbs">
+            {foreach $pictures as $v}
+            {php $pic = explode('|', $v); /}
+            <div class="m-thumb-item" onclick="document.getElementById('mMainImg').src='{$pic[0]}'">
+              <img src="{$pic[0]}" alt="{$pic[1]}" />
+            </div>
+            {/foreach}
+          </div>
+          {/if}
+        </div>
+
+        <!-- Product Specs Section -->
+        <div class="m-prod-info">
+          <div class="m-prod-category-tag">
+            <a href="{$type['url']}">{$type['classname']}</a>
+          </div>
+
+          <h1 class="m-prod-headline">{$zfc['title']}</h1>
+
+          <div class="m-prod-price-strip">
+            <span class="m-price-label">方案价格:</span>
+            <span class="m-price-val">￥{$zfc['price']}</span>
+            <span class="m-price-unit">元</span>
+          </div>
+
+          <p class="m-prod-desc-short">{$zfc['description']}</p>
+
+          <!-- Custom Fields List -->
+          <div class="m-prod-spec-list">
+            {foreach zfc_show_fields($zfc) as $v}
+            <div class="m-spec-row">
+              <span class="m-spec-k">{$v['title']}:</span>
+              <span class="m-spec-v">{$v['value']}</span>
+            </div>
+            {/foreach}
+          </div>
+
+          <!-- Quantity Selection -->
+          <div class="m-prod-qty-row">
+            <span class="m-qty-label">选购数量:</span>
+            <div class="m-qty-controller">
+              <button type="button" class="m-qty-btn" onclick="stepDetailNum(-1)">-</button>
+              <input type="number" id="detailProdNum" value="1" min="1" class="m-qty-input" />
+              <button type="button" class="m-qty-btn" onclick="stepDetailNum(1)">+</button>
+            </div>
+          </div>
+
+          <!-- Actions Strip -->
+          <div class="m-prod-cta-strip">
+            <button type="button" class="m-btn m-btn-primary m-btn-lg" onclick="buyProductDirectly({$type['id']}, {$zfc['id']})">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+              <span>立即购买</span>
+            </button>
+            <button type="button" class="m-btn m-btn-outline m-btn-lg" onclick="addToCart({$type['id']}, {$zfc['id']})">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+              <span>加入购物车</span>
+            </button>
+            <a href="/contact.html" class="m-btn m-btn-ghost m-btn-lg">
+              <span>立即咨询</span>
+            </a>
+            <button type="button" class="m-btn m-btn-ghost m-btn-lg {if(checkCollect($type['id'],$zfc['id']))}active{/if}" onclick="collect({$type['id']},{$zfc['id']})">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="{if(checkCollect($type['id'],$zfc['id']))}currentColor{else}none{/if}"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+              <span>{if(checkCollect($type['id'],$zfc['id']))}已收藏{else}收藏{/if}</span>
+            </button>
+            <button type="button" class="m-btn m-btn-ghost m-btn-lg {if(checkLikes($type['id'],$zfc['id']))}active{/if}" onclick="likes({$type['id']},{$zfc['id']})">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="{if(checkLikes($type['id'],$zfc['id']))}currentColor{else}none{/if}"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              <span>点赞 ({$zfc['zan']})</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Details Content -->
+    <div class="m-prod-body-card">
+      <div class="m-prod-tabs">
+        <span class="m-prod-tab active">方案与功能详情</span>
+      </div>
+      <div class="m-article-body-content">
+        {$zfc['body']}
+      </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="m-section-space-sm">
+      <div class="m-section-header-row">
+        <div>
+          <span class="m-section-tag">相关方案</span>
+          <h3 class="m-section-title">您可能还感兴趣</h3>
+        </div>
+      </div>
+      <div class="m-product-grid">
+        {zfc:loop table="product" notempty="litpic" isshow="1" tid="$zfc['tid']" isall="1" orderby="rand()" limit="3" as="v"}
+        <div class="m-product-card">
+          <a href="{$v['url']}" class="m-product-thumb-wrap">
+            <img src="{$v['litpic']}" alt="{$v['title']}" class="m-product-thumb" loading="lazy" />
+          </a>
+          <div class="m-product-body">
+            <div class="m-product-meta-top">
+              <span class="m-product-category">{$classtypedata[$v['tid']]['classname']}</span>
+              <span class="m-product-price">￥{$v['price']}</span>
+            </div>
+            <h4 class="m-product-title">
+              <a href="{$v['url']}">{$v['title']}</a>
+            </h4>
+          </div>
+        </div>
+        {/zfc:loop}
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+function stepDetailNum(delta) {
+  const input = $('#detailProdNum');
+  let val = parseInt(input.val()) + delta;
+  if (val < 1) val = 1;
+  input.val(val);
+}
+
+function addToCart(tid, id) {
+  const num = parseInt($('#detailProdNum').val()) || 1;
+  $.post('/user/addcart', { tid: tid, id: id, num: num }, function(res) {
+    if (res.code === 0) {
+      if (confirm('已成功加入购物车！\n点击【确定】立即查看购物车，点击【取消】留在当前页面。')) {
+        window.location.href = '/user/cart';
+      }
+    } else {
+      if (res.msg && res.msg.includes('未登录')) {
+        if (typeof openAuthModal === 'function') {
+          openAuthModal('login');
+        } else {
+          window.location.href = '/login';
+        }
+      } else {
+        alert(res.msg || '加入购物车失败！');
+      }
+    }
+  }, 'json');
+}
+
+function buyProductDirectly(tid, id) {
+  const num = parseInt($('#detailProdNum').val()) || 1;
+  $.post('/user/addcart', { tid: tid, id: id, num: num, direct: 1 }, function(res) {
+    if (res.code === 0 && res.url) {
+      window.location.href = res.url;
+    } else {
+      if (res.msg && res.msg.includes('未登录')) {
+        if (typeof openAuthModal === 'function') {
+          openAuthModal('login');
+        } else {
+          window.location.href = '/login';
+        }
+      } else {
+        window.location.href = '/order/create?direct=1&tid=' + tid + '&id=' + id + '&num=' + num;
+      }
+    }
+  }, 'json');
+}
+</script>
+
+{include="footer"}

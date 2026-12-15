@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>{fun JZLANG('全局关键字筛选与文字定位')}</title>
+  {include="style"}
+  <style>
+    .kw-card {
+      background: #ffffff;
+      border: 1px solid #e6e6e6;
+      border-radius: 8px;
+      padding: 18px 24px;
+      margin-bottom: 16px;
+      transition: all 0.25s ease;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .kw-card:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      border-color: #1e9fff;
+    }
+    .kw-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #f0f0f0;
+    }
+    .kw-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #2c3e50;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kw-title a:hover {
+      color: #1e9fff;
+    }
+    .kw-snippets {
+      background: #fbfbfc;
+      border-left: 3px solid #1e9fff;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin: 10px 0;
+    }
+    .kw-snippet-row {
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: #475569;
+    }
+    .kw-snippet-row:last-child {
+      margin-bottom: 0;
+    }
+    .kw-field-tag {
+      font-weight: 600;
+      color: #0284c7;
+      margin-right: 6px;
+    }
+    mark.kw-hl {
+      background: #ffe4e6;
+      color: #e11d48;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+    .kw-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+    .kw-badges {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .kw-summary-bar {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .kw-stat-item {
+      font-size: 14px;
+      color: #166534;
+      font-weight: 600;
+    }
+    .kw-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body class="x-body">
+  <!-- 面包屑导航 -->
+  <div class="x-nav">
+    <span class="layui-breadcrumb">
+      <a href="{fun U('Index/welcome')}">{fun JZLANG('首页')}</a>
+      <a><cite>{fun JZLANG('系统功能')}</cite></a>
+      <a><cite>{fun JZLANG('全局关键字筛选')}</cite></a>
+    </span>
+    <a class="layui-btn layui-btn-small" style="line-height:1.6em;margin-top:3px;float:right" href="javascript:location.replace(location.href);" title="{fun JZLANG('刷新')}">
+      <i class="layui-icon" style="line-height:30px">&#xe669;</i>
+    </a>
+  </div>
+
+  <div class="x-body" style="padding-top: 15px;">
+    <!-- 筛选工具栏 -->
+    <div class="layui-card" style="margin-bottom: 20px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);">
+      <div class="layui-card-body" style="padding: 20px;">
+        <form class="layui-form" method="GET" action="{fun U('Sys/keyword_search')}">
+          <div class="layui-row layui-col-space15">
+            <div class="layui-col-md5">
+              <label class="layui-form-label" style="width: auto; padding-left: 0; font-weight: bold;">{fun JZLANG('筛选关键字')}</label>
+              <div style="margin-left: 95px;">
+                <input type="text" name="keywords" value="{$keywords}" placeholder="{fun JZLANG('输入多关键字，空格或逗号分隔，如：开源 系统 CMS')}" autocomplete="off" class="layui-input" style="border-radius: 6px;">
+              </div>
+            </div>
+
+            <div class="layui-col-md3">
+              <label class="layui-form-label" style="width: auto; font-weight: bold;">{fun JZLANG('匹配模式')}</label>
+              <div style="margin-left: 80px;">
+                <select name="match_mode">
+                  <option value="or" {if($match_mode=='or')}selected{/if}>{fun JZLANG('包含任意一个 (OR)')}</option>
+                  <option value="and" {if($match_mode=='and')}selected{/if}>{fun JZLANG('同时包含全部 (AND)')}</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="layui-col-md2">
+              <label class="layui-form-label" style="width: auto; font-weight: bold;">{fun JZLANG('所属模块')}</label>
+              <div style="margin-left: 80px;">
+                <select name="molds">
+                  <option value="all" {if($molds=='all')}selected{/if}>{fun JZLANG('全部模块')}</option>
+                  <option value="article" {if($molds=='article')}selected{/if}>{fun JZLANG('文章管理')}</option>
+                  <option value="product" {if($molds=='product')}selected{/if}>{fun JZLANG('商品管理')}</option>
+                  <option value="classtype" {if($molds=='classtype')}selected{/if}>{fun JZLANG('栏目管理')}</option>
+                  <option value="sysconfig" {if($molds=='sysconfig')}selected{/if}>{fun JZLANG('系统设置')}</option>
+                  <option value="message" {if($molds=='message')}selected{/if}>{fun JZLANG('留言咨询')}</option>
+                  <option value="comment" {if($molds=='comment')}selected{/if}>{fun JZLANG('评论互动')}</option>
+                  <option value="tags" {if($molds=='tags')}selected{/if}>{fun JZLANG('TAG标签')}</option>
+                  <option value="pingjia" {if($molds=='pingjia')}selected{/if}>{fun JZLANG('客户评价')}</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="layui-col-md2">
+              <button class="layui-btn layui-btn-normal" type="submit" style="border-radius: 6px;">
+                <i class="layui-icon">&#xe615;</i> {fun JZLANG('立即筛选')}
+              </button>
+              <a href="{fun U('Sys/keyword_search')}" class="layui-btn layui-btn-primary" style="border-radius: 6px;">
+                {fun JZLANG('重置')}
+              </a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 统计概览条 (有检索关键词时展示) -->
+    {if($kwList && count($kwList) > 0)}
+    <div class="kw-summary-bar">
+      <div>
+        <span class="kw-stat-item">
+          <i class="layui-icon layui-icon-search"></i> {fun JZLANG('检索关键词')}:
+        </span>
+        {foreach $kwList as $k}
+        <span class="layui-badge layui-bg-blue" style="font-size: 13px; margin: 0 3px;">{$k}</span>
+        {/foreach}
+        <span style="color: #64748b; margin-left: 10px; font-size: 13px;">
+          ({if($match_mode=='and')}{fun JZLANG('同时匹配全部关键词')}{else}{fun JZLANG('匹配任意一个关键词')}{/if})
+        </span>
+      </div>
+
+      <div>
+        <span class="kw-stat-item" style="color: #0369a1;">
+          {fun JZLANG('共定位到')} <b style="color: #e11d48; font-size: 18px;">{$total}</b> {fun JZLANG('条涉及记录')}
+        </span>
+      </div>
+
+      {if($module_counts)}
+      <div style="width: 100%; border-top: 1px dashed #dcfce7; padding-top: 8px; margin-top: 4px;">
+        <span style="font-size: 13px; color: #475569;">{fun JZLANG('模块分布')}:</span>
+        {foreach $module_counts as $mKey => $mCount}
+        <span class="layui-badge layui-bg-gray" style="margin: 0 4px; color: #334155; border: 1px solid #cbd5e1;">
+          {$mKey} (<b>{$mCount}</b>)
+        </span>
+        {/foreach}
+      </div>
+      {/if}
+    </div>
+    {/if}
+
+    <!-- 搜索结果列表 -->
+    {if($results && count($results) > 0)}
+    <div class="kw-results-list">
+      {foreach $results as $item}
+      <div class="kw-card">
+        <div class="kw-card-header">
+          <div class="kw-title">
+            <span class="layui-badge 
+              {if($item['molds']=='article')}layui-bg-blue
+              {else if($item['molds']=='product')}layui-bg-green
+              {else if($item['molds']=='classtype')}layui-bg-cyan
+              {else if($item['molds']=='sysconfig')}layui-bg-orange
+              {else}layui-bg-black{/if}">
+              {$item['module']}
+            </span>
+            <a href="javascript:;" onclick="x_admin_show('{fun JZLANG('编辑')} {$item['title']}','{$item['edit_url']}')" title="{fun JZLANG('点击打开编辑')}">
+              {$item['title']}
+            </a>
+            <span style="font-size: 12px; color: #94a3b8; font-weight: normal;">(ID: {$item['id']})</span>
+          </div>
+          <div>
+            <button type="button" class="layui-btn layui-btn-xs layui-btn-normal" onclick="x_admin_show('{fun JZLANG('编辑详情')}','{$item['edit_url']}')">
+              <i class="layui-icon">&#xe642;</i> {fun JZLANG('查看/编辑')}
+            </button>
+          </div>
+        </div>
+
+        <!-- 罗列出关键字涉及的文字片段 -->
+        <div class="kw-snippets">
+          <div style="font-size: 12px; color: #64748b; font-weight: 600; margin-bottom: 6px;">
+            <i class="layui-icon layui-icon-file-text"></i> {fun JZLANG('关键字涉及文字片段')}:
+          </div>
+          {foreach $item['snippets'] as $sn}
+          <div class="kw-snippet-row">
+            <span class="kw-field-tag">[{$sn['field']}]</span>
+            <span>{$sn['text']}</span>
+          </div>
+          {/foreach}
+        </div>
+
+        <div class="kw-card-footer">
+          <div class="kw-badges">
+            <span>{fun JZLANG('命中关键字')}:</span>
+            {foreach $item['matched_keywords'] as $mk}
+            <span class="layui-badge-rim" style="background:#fff1f2; color:#e11d48; border-color:#fecdd3; font-weight:600;">{$mk}</span>
+            {/foreach}
+          </div>
+          <div>
+            <span>{fun JZLANG('更新时间')}: {$item['date']}</span>
+          </div>
+        </div>
+      </div>
+      {/foreach}
+    </div>
+
+    {else}
+    <!-- 空状态提示 -->
+    <div class="layui-card" style="border-radius: 8px; text-align: center; padding: 60px 20px;">
+      <i class="layui-icon layui-icon-search" style="font-size: 56px; color: #cbd5e1;"></i>
+      <h3 style="font-size: 18px; font-weight: 700; color: #475569; margin: 16px 0 8px;">
+        {if($keywords)}
+        {fun JZLANG('未定位到包含相关关键字的内容')}
+        {else}
+        {fun JZLANG('请输入关键词开始全局筛选')}
+        {/if}
+      </h3>
+      <p style="font-size: 14px; color: #94a3b8; max-width: 500px; margin: 0 auto;">
+        {if($keywords)}
+        {fun JZLANG('建议切换为包含任意一个 (OR) 模式，或减少关键词字数后重试。')}
+        {else}
+        {fun JZLANG('支持文章、商品、栏目、系统设置、留言、评论等多模块跨库检索，并精确定位关键字涉及的文字上下文。')}
+        {/if}
+      </p>
+    </div>
+    {/if}
+  </div>
+
+  <script>
+    layui.use(['form'], function() {
+      var form = layui.form;
+      form.render();
+    });
+  </script>
+</body>
+</html>

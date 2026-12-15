@@ -1,0 +1,62 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+
+<main class="m-main m-section-space">
+  <div class="m-container">
+    <div class="m-user-layout">
+      {include="user/nav"}
+
+      <div class="m-user-main">
+        <div class="m-user-panel-card">
+          <div class="m-panel-header">
+            <h3 class="m-panel-title">{if(isset($data['id']))}编辑投稿{else}发布新文章{/if}</h3>
+            <a href="/user/article" class="m-btn m-btn-ghost m-btn-sm">← 返回文章列表</a>
+          </div>
+
+          <div class="m-panel-body">
+            <form action="/user/release" method="POST" class="m-user-form">
+              {if(isset($data['id']))}
+              <input type="hidden" name="id" value="{$data['id']}" />
+              {/if}
+
+              <div class="m-form-group">
+                <label class="m-form-label">文章标题 <span class="text-danger">*</span></label>
+                <input type="text" name="title" class="m-form-input" value="{if(isset($data['title']))}{$data['title']}{/if}" placeholder="输入文章标题..." required />
+              </div>
+
+              <div class="m-form-group">
+                <label class="m-form-label">发布所属栏目 <span class="text-danger">*</span></label>
+                <select name="tid" class="m-form-input" required>
+                  {foreach $classtypedata as $v}
+                  {if($v['molds']=='article')}
+                  <option value="{$v['id']}" {if(isset($data['tid']) && $data['tid']==$v['id'])}selected{/if}>{fun str_repeat('--', $v['level'])}{$v['classname']}</option>
+                  {/if}
+                  {/foreach}
+                </select>
+              </div>
+
+              <div class="m-form-group">
+                <label class="m-form-label">文章摘要</label>
+                <textarea name="description" class="m-form-textarea" rows="3" placeholder="可选填写简要介绍..."> {if(isset($data['description']))}{$data['description']}{/if}</textarea>
+              </div>
+
+              <div class="m-form-group">
+                <label class="m-form-label">正文内容 <span class="text-danger">*</span></label>
+                <textarea name="body" class="m-form-textarea" rows="10" placeholder="支持填写图文或HTML排版内容..." required>{if(isset($data['body']))}{$data['body']}{/if}</textarea>
+              </div>
+
+              <div class="m-form-actions">
+                <button type="submit" class="m-btn m-btn-primary m-btn-lg">
+                  <span>确认提交发布</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+{include="footer"}

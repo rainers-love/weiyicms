@@ -1,0 +1,49 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+        "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+    <title>Word 图片转存(HTML5)</title>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+    <script type="text/javascript" src="../internal.js"></script>
+    <style type="text/css">
+        body{font-size:12px;font-family:'Microsoft YaHei',sans-serif;margin:0;}
+        .wrapper{width:616px;padding:10px;height:402px;overflow:hidden;position:relative;border-bottom:1px solid #d7d7d7;box-sizing:border-box;}
+        .tip{background:#fdf6ec;border:1px solid #faecd8;color:#8a6d3b;padding:6px 10px;line-height:20px;margin-bottom:8px;}
+        .tip b{color:#c0392b;}
+        .pathrow{margin-bottom:8px;}
+        .pathrow input{width:100%;box-sizing:border-box;height:24px;line-height:24px;border:1px solid #ccc;padding:0 6px;color:#555;}
+        .toolbar2{margin:6px 0;overflow:hidden;line-height:28px;}
+        .btn{display:inline-block;height:28px;line-height:28px;padding:0 14px;border:1px solid #1E9FFF;background:#1E9FFF;color:#fff;cursor:pointer;border-radius:2px;font-size:12px;}
+        .btn.gray{background:#f4f4f4;border-color:#d2d2d2;color:#333;}
+        .btn.disabled{opacity:.5;cursor:not-allowed;}
+        #fileInput{display:none;}
+        #msg{color:#c0392b;margin-left:10px;}
+        .list{border:1px solid #e6e6e6;height:196px;overflow-y:auto;margin-top:6px;background:#fff;}
+        .list table{width:100%;border-collapse:collapse;}
+        .list td{padding:5px 8px;border-bottom:1px solid #f0f0f0;font-size:12px;word-break:break-all;}
+        .st0{color:#999;}
+        .st1{color:#1E9FFF;}
+        .st2{color:#ff5722;}
+        .st3{color:#009688;}
+        .st4{color:#c0392b;}
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="tip">检测到 <b id="imgCount">0</b> 张 Word 本地图片待转存。浏览器安全限制无法直接读取本地文件，请点击「选择图片文件」，<b>按下方路径全选对应的图片</b>，系统按文件名自动匹配并批量上传。</div>
+    <div class="pathrow">
+        <input id="localDir" type="text" readonly title="Word 图片所在目录，可全选复制后在文件选择框中粘贴打开"/>
+    </div>
+    <div class="toolbar2">
+        <span class="btn" id="pickBtn">选择图片文件</span>
+        <span class="btn gray disabled" id="uploadBtn">开始上传</span>
+        <span id="msg"></span>
+        <input type="file" id="fileInput" multiple accept="image/*"/>
+    </div>
+    <div class="list">
+        <table><tbody id="imgList"></tbody></table>
+    </div>
+</div>
+<script type="text/javascript" src="wordimagehtml5.js"></script>
+</body>
+</html>

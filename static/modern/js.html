@@ -1,0 +1,289 @@
+<!-- Vendor Scripts -->
+<script src="{$common}layui/layui.js"></script>
+<script src="/static/common/md5.js" charset="utf-8"></script>
+
+<script>
+// Mobile Drawer & UI State Helpers
+function toggleMobileDrawer(open) {
+  var drawer = document.getElementById('mDrawer');
+  var overlay = document.getElementById('mDrawerOverlay');
+  if (!drawer || !overlay) return;
+  if (open) {
+    drawer.classList.add('open');
+    overlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  } else {
+    drawer.classList.remove('open');
+    overlay.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+
+// Modal Helpers
+function openModal(id) {
+  var modal = document.getElementById(id);
+  if (modal) {
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeModal(id) {
+  var modal = document.getElementById(id);
+  if (modal) {
+    modal.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+
+function openSearchModal() {
+  openModal('mSearchModal');
+  setTimeout(function() {
+    var inp = document.querySelector('#mSearchModal input[name="word"]');
+    if (inp) inp.focus();
+  }, 100);
+}
+
+function openAuthModal(tab) {
+  openModal('mAuthModal');
+  switchAuthTab(tab || 'login');
+}
+
+function switchAuthTab(tab) {
+  var tabLog = document.getElementById('mTabLogin');
+  var tabReg = document.getElementById('mTabRegister');
+  var paneLog = document.getElementById('mPaneLogin');
+  var paneReg = document.getElementById('mPaneRegister');
+  if (tab === 'register') {
+    tabLog.classList.remove('active');
+    tabReg.classList.add('active');
+    paneLog.classList.remove('active');
+    paneReg.classList.add('active');
+  } else {
+    tabReg.classList.remove('active');
+    tabLog.classList.add('active');
+    paneReg.classList.remove('active');
+    paneLog.classList.add('active');
+  }
+}
+
+// Close modal on backdrop click
+document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('m-modal-backdrop')) {
+    e.target.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+});
+
+// Scroll Event Handler (Sticky header & Back to Top)
+window.addEventListener('scroll', function() {
+  var header = document.getElementById('mHeader');
+  var scrollTopBtn = document.getElementById('mScrollTop');
+  var scrollY = window.pageYOffset || document.documentElement.scrollTop;
+  
+  if (header) {
+    if (scrollY > 40) header.classList.add('scrolled');
+    else header.classList.remove('scrolled');
+  }
+  if (scrollTopBtn) {
+    if (scrollY > 300) scrollTopBtn.classList.add('show');
+    else scrollTopBtn.classList.remove('show');
+  }
+});
+
+// FAQ Accordion Toggle
+function toggleFaq(btn) {
+  var item = btn.closest('.m-faq-item');
+  if (!item) return;
+  item.classList.toggle('active');
+}
+
+// Likes Action
+function likes(tid, id) {
+  layui.use(['layer'], function() {
+    var layer = layui.layer;
+    var $ = layui.$;
+    $.ajax({
+      url: "/user/likesAction",
+      dataType: "json",
+      type: "POST",
+      data: { tid: tid, id: id, ajax: 1 },
+      success: function(r) {
+        if (r.code === 0) {
+          layer.msg(r.msg, { icon: 6, time: 1500 }, function() {
+            location.reload();
+          });
+        } else {
+          layer.msg(r.msg, { icon: 5, time: 2000 });
+        }
+      },
+      error: function() {
+        layer.msg('网络异常，请重试', { icon: 5, time: 2000 });
+      }
+    });
+  });
+}
+
+// Collect Action
+function collect(tid, id) {
+  layui.use(['layer'], function() {
+    var layer = layui.layer;
+    var $ = layui.$;
+    $.ajax({
+      url: "/user/collectAction",
+      dataType: "json",
+      type: "POST",
+      data: { tid: tid, id: id, ajax: 1 },
+      success: function(r) {
+        if (r.code === 0) {
+          layer.msg(r.msg, { icon: 6, time: 1500 }, function() {
+            location.reload();
+          });
+        } else {
+          layer.msg(r.msg, { icon: 5, time: 2000 });
+        }
+      },
+      error: function() {
+        layer.msg('网络异常，请重试', { icon: 5, time: 2000 });
+      }
+    });
+  });
+}
+
+// Modal Login
+function mlogin() {
+  layui.use(['layer'], function() {
+    var layer = layui.layer;
+    var $ = layui.$;
+    var user = $("#m-user").val();
+    var pass = $("#m-pass").val();
+    
+    if (!user) {
+      layer.msg('请输入登录账户！', { icon: 5, anim: 6 });
+      return false;
+    }
+    if (!pass) {
+      layer.msg('请输入登录密码！', { icon: 5, anim: 6 });
+      return false;
+    }
+    {if(!$webconf['closehomevercode'])}
+    var yzm = $("#m-yzm").val();
+    if (!yzm) {
+      layer.msg('请输入验证码！', { icon: 5, anim: 6 });
+      return false;
+    }
+    {else}
+    var yzm = '';
+    {/if}
+
+    pass = hex_md5(pass);
+    $.post('/login/index', { tel: user, password: pass, vercode: yzm, ajax: 1 }, function(res) {
+      if (typeof res === 'string') {
+        try { res = JSON.parse(res); } catch(e) {}
+      }
+      if (res.code === 0) {
+        layer.msg('登录成功！', { icon: 6, time: 1500 }, function() {
+          location.reload();
+        });
+      } else {
+        layer.msg(res.msg, { icon: 5, time: 2000 });
+        var el = document.getElementById('login-yzm');
+        if (el) el.src = '/common/vercode?name=login_vercode&' + Math.random();
+      }
+    }, 'json');
+    return false;
+  });
+}
+
+// Modal Register
+function mregister() {
+  layui.use(['layer'], function() {
+    var layer = layui.layer;
+    var $ = layui.$;
+    var tel = $("#r-tel").val();
+    var pass = $("#r-pass").val();
+    var repass = $("#r-repass").val();
+    
+    if (!tel) {
+      layer.msg('手机号不能为空！', { icon: 5, anim: 6 });
+      return false;
+    }
+    if (!pass) {
+      layer.msg('登录密码不能为空！', { icon: 5, anim: 6 });
+      return false;
+    }
+    if (pass !== repass) {
+      layer.msg('两次输入的密码不一致！', { icon: 5, anim: 6 });
+      return false;
+    }
+    {if(!$webconf['closehomevercode'])}
+    var yzm = $("#r-yzm").val();
+    if (!yzm) {
+      layer.msg('请输入验证码！', { icon: 5, anim: 6 });
+      return false;
+    }
+    {else}
+    var yzm = '';
+    {/if}
+
+    $.post('/login/register', { tel: tel, repassword: repass, password: pass, vercode: yzm, ajax: 1, autologin: 1 }, function(res) {
+      if (typeof res === 'string') {
+        try { res = JSON.parse(res); } catch(e) {}
+      }
+      if (res.code === 0) {
+        layer.msg(res.msg, { icon: 6, time: 1500 }, function() {
+          window.location.href = res.url || '/user/index';
+        });
+      } else {
+        layer.msg(res.msg, { icon: 5, time: 2000 });
+        var el = document.getElementById('register-yzm');
+        if (el) el.src = '/common/vercode?name=reg_vercode&' + Math.random();
+      }
+    }, 'json');
+    return false;
+  });
+}
+
+// Send Comment / Feedback Message
+function sendmsg() {
+  layui.use(['layer'], function() {
+    var layer = layui.layer;
+    var $ = layui.$;
+    var star = $("#star").val() || 5;
+    var tid = $("#tid").val();
+    var aid = $("#aid").val();
+    var zid = $("#zid").val() || 0;
+    var pid = $("#pid").val() || 0;
+    var content = $("#content").val();
+    if (!content) {
+      layer.msg('评论内容不能为空！', { icon: 5, anim: 6 });
+      return false;
+    }
+    $.post('/comment/index', { star: star, tid: tid, aid: aid, zid: zid, pid: pid, body: content, ajax: 1, go: 1 }, function(res) {
+      if (typeof res === 'string') {
+        try { res = JSON.parse(res); } catch(e) {}
+      }
+      if (res.code === 0) {
+        layer.msg(res.msg, { icon: 6, time: 1500 }, function() {
+          location.reload();
+        });
+      } else {
+        layer.msg(res.msg, { icon: 5, time: 2000 });
+      }
+    }, 'json');
+    return false;
+  });
+}
+
+function reply(pid, username, zid) {
+  var elZid = document.getElementById('zid');
+  var elPid = document.getElementById('pid');
+  var elContent = document.getElementById('content');
+  if (elZid) elZid.value = zid;
+  if (elPid) elPid.value = pid;
+  if (elContent) {
+    elContent.value = '[@' + username + '] ';
+    elContent.focus();
+  }
+}
+</script>

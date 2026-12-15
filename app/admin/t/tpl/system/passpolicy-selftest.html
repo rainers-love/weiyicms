@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	{include="style"}
+	<style>
+		.pp-hero{
+			background:linear-gradient(135deg,#243b55 0%,#41295a 100%);
+			color:#fff;border-radius:8px;padding:22px 26px;margin-bottom:18px;
+		}
+		.pp-hero h2{margin:0 0 8px;font-size:19px;font-weight:600;}
+		.pp-hero p{margin:0;font-size:13px;line-height:1.8;opacity:.92;}
+		.pp-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
+		.pp-table th,.pp-table td{border:1px solid #e6e6e6;padding:9px 12px;text-align:left;}
+		.pp-table th{background:#f7f9fc;font-weight:600;color:#5a7184;}
+		.pp-badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:3px;}
+		.pp-badge.ok{background:#f0f9eb;color:#389e0d;}
+		.pp-badge.no{background:#fef0f0;color:#cf1322;}
+		.pp-lv{display:inline-block;font-size:11px;padding:2px 9px;border-radius:3px;margin-left:6px;}
+		.pp-lv.strong{background:#f0f9eb;color:#389e0d;}
+		.pp-lv.medium{background:#fff7e6;color:#d46b08;}
+		.pp-lv.weak{background:#fff2e8;color:#d4380d;}
+		.pp-lv.veryweak{background:#fef0f0;color:#cf1322;}
+	</style>
+</head>
+<body>
+<div class="x-nav">
+	<span class="layui-breadcrumb">
+		<a><cite>{fun JZLANG('首页')}</cite></a>
+		<a><cite>{fun JZLANG('安全设置')}</cite></a>
+		<a><cite>{fun JZLANG('弱密码自测')}</cite></a>
+	</span>
+</div>
+
+<div class="x-body layui-anim layui-anim-up">
+
+	<div class="pp-hero">
+		<h2>弱密码规则自测</h2>
+		<p>
+			用一组典型样本验证当前策略的实际拦截效果。样本是固定的，
+			结果完全反映当前生效的复杂度规则。
+		</p>
+	</div>
+
+	<table class="pp-table">
+		<thead>
+			<tr>
+				<th style="width:180px;">样本密码</th>
+				<th style="width:110px;">是否通过</th>
+				<th style="width:130px;">强度评分</th>
+				<th>拦截原因 / 说明</th>
+			</tr>
+		</thead>
+		<tbody>
+		{foreach $rows as $r}
+			<tr>
+				<td><code>{$r['password']}</code></td>
+				<td>
+					{if($r['pass']==1)}
+						<span class="pp-badge ok">通过</span>
+					{else}
+						<span class="pp-badge no">被拒绝</span>
+					{/if}
+				</td>
+				<td>
+					{$r['score']} 分
+					<span class="pp-lv {$r['level']}">{$r['level']}</span>
+				</td>
+				<td style="color:#888;">{$r['msg']}</td>
+			</tr>
+		{/foreach}
+		</tbody>
+	</table>
+
+	<div style="margin-top:16px;">
+		<a class="layui-btn layui-btn-primary" href="{fun U('Passpolicy/index')}">
+			<i class="layui-icon layui-icon-return"></i> 返回策略配置
+		</a>
+	</div>
+
+</div>
+</body>
+</html>

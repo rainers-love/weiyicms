@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	{include="style"}
+	<style>
+		.wc-tip { padding: 12px 16px; border-radius: 6px; margin-bottom: 15px; font-size: 13px; line-height: 1.6; }
+		.wc-tip a { color: #1e9fff; text-decoration: underline; font-weight: 600; margin-left: 6px; }
+		.wc-legend { background: #f8fafc; border-left: 4px solid #16baaa; padding: 10px 14px; font-size: 12px; color: #555; margin-bottom: 15px; border-radius: 0 4px 4px 0; line-height: 1.7; }
+	</style>
+</head>
+<body>
+<div class="x-nav">
+	<span class="layui-breadcrumb">
+		<a><cite>{fun JZLANG('首页')}</cite></a>
+		<a><cite>{fun JZLANG('微信公众号')}</cite></a>
+		<a><cite>{fun JZLANG('公众号菜单')}</cite></a>
+	</span>
+	<a class="layui-btn layui-btn-small" style="line-height:1.6em;margin-top:3px;float:right" href="javascript:location.replace(location.href);" title="{fun JZLANG('刷新')}">
+		<i class="iconfont" style="line-height:30px">&#xe6aa;</i>
+	</a>
+</div>
+<div class="x-body">
+	<div class="layui-card">
+		<div class="layui-card-body">
+			{if(!$hasWechatCreds)}
+			<div class="wc-tip layui-bg-orange">
+				<i class="layui-icon">&#xe60b;</i>
+				{fun JZLANG('提示：系统当前尚未绑定有效的微信公众号 AppID 与 AppSecret，当前运行在【离线编辑模式】。您可以在此设计与保存菜单快照，绑定凭据后可一键同步发布至官方公众号。')}
+				<a href="{fun U('Sys/ctype',['type'=>'wechatbind'])}">{fun JZLANG('前往配置凭据 &gt;')}</a>
+			</div>
+			{else}
+			<div class="wc-tip layui-bg-green">
+				<i class="layui-icon">&#xe605;</i>
+				{fun JZLANG('公众号凭据已绑定，保存菜单时将自动同步至微信官方服务器，并在微信客户端 24 小时内全量生效。')}
+			</div>
+			{/if}
+
+			<div class="wc-legend">
+				<strong>{fun JZLANG('菜单类型说明：')}</strong><br/>
+				1. <code>view</code>：网页跳转，微信客户端点击后直接打开填写的 URL 链接；<br/>
+				2. <code>click</code>：点击推事件，填写 KEY 关键字，用户点击后微信服务器推送 event 消息给后台；<br/>
+				3. <code>miniprogram</code>：关联小程序，KEY 填写小程序 AppID，URL 填写小程序页面路径 pagepath；<br/>
+				4. <code>media_id</code>：下发图文/图片消息，填写微信素材库获得的合法 media_id。<br/>
+				* 排序规则：正序排列（数值越小越靠前）。一级菜单最多 3 个，每个一级菜单下最多 5 个二级菜单。
+			</div>
+
+			<form class="layui-form layui-col-md12 x-so" method="post" id="myform" action="{fun U('Wechat/wxcaidan')}">
+				<input name="go" value="1" type="hidden" />
+
+				<table class="layui-table">
+					<thead>
+					<tr>
+						<th style="width: 80px;">{fun JZLANG('排序')}</th>
+						<th style="width: 200px;">{fun JZLANG('菜单名称')}</th>
+						<th style="width: 130px;">{fun JZLANG('类型(type)')}</th>
+						<th>{fun JZLANG('KEY / AppID')}</th>
+						<th>{fun JZLANG('URL / 页面路径')}</th>
+						<th style="width: 140px;">{fun JZLANG('素材 media_id')}</th>
+						<th style="width: 220px;">{fun JZLANG('操作')}</th>
+					</tr>
+					</thead>
+
+					<tbody id="x-link">
+					{if(isset($lists['menu']['button']))}
+					{foreach $lists['menu']['button'] as $k=>$v}
+					<tr data="{$k+1}" style="background-color: #fafafa;">
+						<td>
+							<input type="number" class="layui-input" name="caidan_sort[]" value="{$v['sort']}" />
+						</td>
+						<td>
+							<input type="text" class="layui-input" style="font-weight: 600;" name="caidan_name[]" value="{$v['name']}" placeholder="{fun JZLANG('一级菜单名称')}" />
+						</td>
+						<td>
+							<input type="text" class="layui-input" name="caidan_type[]" value="{if(isset($v['type']))}{$v['type']}{else}view{/if}" />
+						</td>
+						<td>
+							<input type="text" class="layui-input" name="caidan_key[]" value="{if($v['type']=='miniprogram')}{$v['appid']}{else if(isset($v['key']))}{$v['key']}{/if}" placeholder="{fun JZLANG('view类型可留空')}" />
+						</td>
+						<td>
+							<input type="text" class="layui-input" name="caidan_url[]" value="{if($v['type']=='miniprogram')}{$v['pagepath']}{else if(isset($v['url']))}{$v['url']}{/if}" placeholder="https://" />
+						</td>
+						<td>
+							<input type="text" class="layui-input" name="caidan_media_id[]" value="{if(isset($v['media_id']))}{$v['media_id']}{/if}" />
+						</td>
+						<td>
+							<button class="layui-btn layui-btn-xs" type="button" onclick="add_caidan(this)" title="{fun JZLANG('在下方新增一级菜单')}"><i class="layui-icon">&#xe654;</i> {fun JZLANG('新增同级')}</button>
+							<button class="layui-btn layui-btn-xs layui-btn-normal" type="button" onclick="add_caidan_2(this)" title="{fun JZLANG('在当前菜单下添加子菜单')}"><i class="layui-icon">&#xe61f;</i> {fun JZLANG('新增二级')}</button>
+							<button class="layui-btn layui-btn-xs layui-btn-danger" type="button" onclick="admin_del(this)"><i class="layui-icon">&#xe640;</i> {fun JZLANG('删除')}</button>
+						</td>
+					</tr>
+					{if(isset($v['sub_button']) && count($v['sub_button'])>0)}
+					{foreach $v['sub_button'] as $vv}
+					<tr data="">
+						<td style="padding-left: 20px;">
+							<input type="number" class="layui-input" name="caidan_sort_{$k+1}[]" value="{$vv['sort']}" />
+						</td>
+						<td>
+							<div style="display:flex; align-items:center;">
+								<span style="color:#bbb; margin-right:6px;">└─</span>
+								<input type="text" class="layui-input" name="caidan_name_{$k+1}[]" value="{$vv['name']}" placeholder="{fun JZLANG('二级子菜单名称')}" />
+							</div>
+						</td>
+						<td>
+							<input type="text" class="layui-input" name="caidan_type_{$k+1}[]" value="{if(isset($vv['type']))}{$vv['type']}{else}view{/if}" />
+						</td>
+						<td>
+							<input type="text" class="layui-input" name="caidan_key_{$k+1}[]" value="{if($vv['type']=='miniprogram')}{$vv['appid']}{else if(isset($vv['key']))}{$vv['key']}{/if}" />
+						</td>
+						<td>
+							<input type="text" class="layui-input" name="caidan_url_{$k+1}[]" value="{if($vv['type']=='miniprogram')}{$vv['pagepath']}{else if(isset($vv['url']))}{$vv['url']}{/if}" />
+						</td>
+						<td>
+							<input type="text" class="layui-input" name="caidan_media_id_{$k+1}[]" value="{if(isset($vv['media_id']))}{$vv['media_id']}{/if}" />
+						</td>
+						<td>
+							<button class="layui-btn layui-btn-xs layui-btn-primary" type="button" onclick="add_sub_sibling(this, '{$k+1}')"><i class="layui-icon">&#xe654;</i> {fun JZLANG('新增子项')}</button>
+							<button class="layui-btn layui-btn-xs layui-btn-danger" type="button" onclick="admin_del(this)"><i class="layui-icon">&#xe640;</i> {fun JZLANG('删除')}</button>
+						</td>
+					</tr>
+					{/foreach}
+					{/if}
+					{/foreach}
+					{/if}
+					<input id="menu_data" type="hidden" value="10" />
+					</tbody>
+				</table>
+
+				<div class="layui-form-item" style="margin-top: 20px;">
+					<button class="layui-btn layui-btn-lg" lay-filter="save" lay-submit="">
+						<i class="layui-icon">&#xe605;</i> {fun JZLANG('保存并发布菜单')}
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+<script>
+	layui.use(['form', 'layer'], function(){
+		var $ = layui.jquery, form = layui.form, layer = layui.layer;
+	});
+
+	function admin_del(obj){
+		layer.confirm('{fun JZLANG('确认要删除该菜单项吗？')}', { icon: 3, title: '{fun JZLANG('提示')}' }, function(index){
+			layer.close(index);
+			$(obj).parents("tr").remove();
+		});
+	}
+
+	function add_caidan(obj){
+		var nextSort = $('#x-link tr[data!=""]').length + 1;
+		var html = '<tr data="' + nextSort + '" style="background-color: #fafafa;">' +
+			'<td><input type="number" class="layui-input" name="caidan_sort[]" value="' + nextSort + '" /></td>' +
+			'<td><input type="text" class="layui-input" style="font-weight: 600;" name="caidan_name[]" value="" placeholder="{fun JZLANG('一级菜单名称')}" /></td>' +
+			'<td><input type="text" class="layui-input" name="caidan_type[]" value="view" /></td>' +
+			'<td><input type="text" class="layui-input" name="caidan_key[]" value="" placeholder="{fun JZLANG('view类型可留空')}" /></td>' +
+			'<td><input type="text" class="layui-input" name="caidan_url[]" value="http://" placeholder="https://" /></td>' +
+			'<td><input type="text" class="layui-input" name="caidan_media_id[]" value="" /></td>' +
+			'<td>' +
+				'<button class="layui-btn layui-btn-xs" type="button" onclick="add_caidan(this)"><i class="layui-icon">&#xe654;</i> {fun JZLANG('新增同级')}</button> ' +
+				'<button class="layui-btn layui-btn-xs layui-btn-normal" type="button" onclick="add_caidan_2(this)"><i class="layui-icon">&#xe61f;</i> {fun JZLANG('新增二级')}</button> ' +
+				'<button class="layui-btn layui-btn-xs layui-btn-danger" type="button" onclick="admin_del(this)"><i class="layui-icon">&#xe640;</i> {fun JZLANG('删除')}</button>' +
+			'</td>' +
+		'</tr>';
+		$(obj).parents("tr").after(html);
+	}
+
+	function add_caidan_2(obj){
+		var parentTr = $(obj).parents("tr");
+		var cid = parentTr.attr("data");
+		if (!cid) cid = 1;
+		var html = '<tr data="">' +
+			'<td style="padding-left: 20px;"><input type="number" class="layui-input" name="caidan_sort_' + cid + '[]" value="1" /></td>' +
+			'<td><div style="display:flex; align-items:center;"><span style="color:#bbb; margin-right:6px;">└─</span><input type="text" class="layui-input" name="caidan_name_' + cid + '[]" value="" placeholder="{fun JZLANG('二级子菜单名称')}" /></div></td>' +
+			'<td><input type="text" class="layui-input" name="caidan_type_' + cid + '[]" value="view" /></td>' +
+			'<td><input class="layui-input" type="text" name="caidan_key_' + cid + '[]" value="" /></td>' +
+			'<td><input class="layui-input" type="text" name="caidan_url_' + cid + '[]" value="http://" /></td>' +
+			'<td><input type="text" class="layui-input" name="caidan_media_id_' + cid + '[]" value="" /></td>' +
+			'<td>' +
+				'<button class="layui-btn layui-btn-xs layui-btn-primary" type="button" onclick="add_sub_sibling(this, \'' + cid + '\')"><i class="layui-icon">&#xe654;</i> {fun JZLANG('新增子项')}</button> ' +
+				'<button class="layui-btn layui-btn-xs layui-btn-danger" type="button" onclick="admin_del(this)"><i class="layui-icon">&#xe640;</i> {fun JZLANG('删除')}</button>' +
+			'</td>' +
+		'</tr>';
+		parentTr.after(html);
+	}
+
+	function add_sub_sibling(obj, cid) {
+		var html = '<tr data="">' +
+			'<td style="padding-left: 20px;"><input type="number" class="layui-input" name="caidan_sort_' + cid + '[]" value="2" /></td>' +
+			'<td><div style="display:flex; align-items:center;"><span style="color:#bbb; margin-right:6px;">└─</span><input type="text" class="layui-input" name="caidan_name_' + cid + '[]" value="" placeholder="{fun JZLANG('二级子菜单名称')}" /></div></td>' +
+			'<td><input type="text" class="layui-input" name="caidan_type_' + cid + '[]" value="view" /></td>' +
+			'<td><input class="layui-input" type="text" name="caidan_key_' + cid + '[]" value="" /></td>' +
+			'<td><input class="layui-input" type="text" name="caidan_url_' + cid + '[]" value="http://" /></td>' +
+			'<td><input type="text" class="layui-input" name="caidan_media_id_' + cid + '[]" value="" /></td>' +
+			'<td>' +
+				'<button class="layui-btn layui-btn-xs layui-btn-primary" type="button" onclick="add_sub_sibling(this, \'' + cid + '\')"><i class="layui-icon">&#xe654;</i> {fun JZLANG('新增子项')}</button> ' +
+				'<button class="layui-btn layui-btn-xs layui-btn-danger" type="button" onclick="admin_del(this)"><i class="layui-icon">&#xe640;</i> {fun JZLANG('删除')}</button>' +
+			'</td>' +
+		'</tr>';
+		$(obj).parents("tr").after(html);
+	}
+</script>
+</body>
+</html>

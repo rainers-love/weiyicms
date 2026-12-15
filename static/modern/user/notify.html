@@ -1,0 +1,46 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+
+<main class="m-main m-section-space">
+  <div class="m-container">
+    <div class="m-user-layout">
+      {include="user/nav"}
+
+      <div class="m-user-main">
+        <div class="m-user-panel-card">
+          <div class="m-panel-header">
+            <h3 class="m-panel-title">系统消息与通知</h3>
+          </div>
+
+          <div class="m-panel-body">
+            {if(isset($lists) && count($lists) > 0)}
+            <div class="m-notify-list">
+              {foreach $lists as $v}
+              <div class="m-notify-card {if($v['isread']==0)}unread{/if}">
+                <div class="m-notify-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                </div>
+                <div class="m-notify-content">
+                  <p class="m-notify-body">{$v['body']}</p>
+                  <span class="m-notify-time text-muted">{fun date('Y-m-d H:i:s', $v['addtime'])}</span>
+                </div>
+                {if($v['url'])}
+                <a href="{$v['url']}" class="m-btn m-btn-outline m-btn-xs">查看详情</a>
+                {/if}
+              </div>
+              {/foreach}
+            </div>
+            {else}
+            <div class="m-empty-state">
+              <p>暂无任何消息通知</p>
+            </div>
+            {/if}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+{include="footer"}

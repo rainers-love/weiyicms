@@ -1,0 +1,26 @@
+<!-- Modern Reusable Pagination Component -->
+{if(isset($listpage) && isset($listpage['list']) && count($listpage['list']) > 0)}
+<div class="m-pagination-wrap">
+  <ul class="m-pagination">
+    <li class="m-page-item {if(!$listpage['prev'])}disabled{/if}">
+      <a class="m-page-link" href="{if($listpage['prev'])}{$listpage['prev']}{else}javascript:void(0);{/if}" aria-label="上一页">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+      </a>
+    </li>
+    {foreach $listpage['list'] as $ss}
+    <li class="m-page-item {if($ss['num']==$listpage['current_num'])}active{/if}">
+      <a class="m-page-link" href="{$ss['url']}">{$ss['num']}</a>
+    </li>
+    {/foreach}
+    <li class="m-page-item {if(!$listpage['next'])}disabled{/if}">
+      <a class="m-page-link" href="{if($listpage['next'])}{$listpage['next']}{else}javascript:void(0);{/if}" aria-label="下一页">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+      </a>
+    </li>
+  </ul>
+  {if(isset($listpage['allpage']))}
+  <span class="m-pagination-total">共 {$listpage['allpage']} 页</span>
+  {/if}
+</div>
+{/if}
+<!-- Pagination End -->

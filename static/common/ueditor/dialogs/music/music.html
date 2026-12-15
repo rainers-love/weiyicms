@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <title>插入音乐 / 音频</title>
+    <script type="text/javascript" src="../internal.js"></script>
+    <link rel="stylesheet" type="text/css" href="music.css">
+    <style>
+        /* 极致CMS 安全加固：移除 Flash 后的直链插入界面 */
+        .jz-tip {
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            line-height: 1.7;
+            color: #666;
+            background: #f7f9fb;
+            border: 1px solid #e3e8ee;
+            border-radius: 4px;
+        }
+        .jz-tip b { color: #1890ff; }
+        .jz-url-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .jz-url-row input[type="text"] {
+            flex: 1;
+            height: 32px;
+            padding: 0 10px;
+            font-size: 13px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            outline: none;
+        }
+        .jz-url-row input[type="text"]:focus { border-color: #1890ff; }
+        .jz-url-row button {
+            height: 32px;
+            padding: 0 18px;
+            font-size: 13px;
+            color: #fff;
+            background: #1890ff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .jz-url-row button:hover { background: #40a9ff; }
+        .jz-preview-box {
+            padding: 12px;
+            background: #fafafa;
+            border: 1px solid #eee;
+            border-radius: 4px;
+        }
+        .jz-preview-box audio { width: 100%; margin-top: 8px; }
+        .jz-err { color: #f5222d; font-size: 12px; min-height: 18px; }
+        .jz-ok { color: #52c41a; font-size: 12px; min-height: 18px; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+
+    <div class="jz-tip">
+        <b>HTML5 音频</b> —— 请粘贴 <b>mp3 / ogg / wav / m4a</b> 等音频文件的直链地址
+        （支持站内路径或外链）。<br>
+        出于安全考虑，本功能已移除原有的 Flash 音乐搜索与 Flash 播放器。
+    </div>
+
+    <div class="jz-url-row">
+        <input id="J_audioUrl" type="text" placeholder="https://example.com/audio.mp3 或 /static/upload/xxx.mp3">
+        <button type="button" id="J_testBtn">试听</button>
+    </div>
+
+    <div class="jz-preview-box" id="J_preview">
+        <div class="jz-err" id="J_msg"></div>
+        <div id="J_player"></div>
+    </div>
+
+</div>
+<script type="text/javascript" src="music.js"></script>
+<script type="text/javascript">
+    /**
+     * 极致CMS 无 Flash 版音乐对话框
+     *
+     * 原实现依赖：
+     *   1. 百度音乐 API（tingapi.ting.baidu.com）—— 已下线，返回 500
+     *   2. Flash 播放器（box.baidu.com/.../bdspacesong.swf）—— 已失效
+     * 两条路都已不可用，改为「音频直链 + HTML5 <audio> 试听/插入」。
+     */
+    var music = new Music;
+    music.init();
+
+    function getUrl() {
+        return (document.getElementById('J_audioUrl').value || '').trim();
+    }
+
+    function showMsg(text, isErr) {
+        var el = document.getElementById('J_msg');
+        el.className = isErr ? 'jz-err' : 'jz-ok';
+        el.textContent = text;
+    }
+
+    // 试听
+    document.getElementById('J_testBtn').onclick = function () {
+        var url = getUrl();
+        if (!url) { showMsg('请先填写音频地址', true); return; }
+        // 只允许 http/https 与站内相对路径，拒绝 javascript: / data: 等
+        if (!/^(https?:\/\/|\/|#)/i.test(url)) {
+            showMsg('地址格式不支持，请使用 http(s):// 开头的完整地址或以 / 开头的站内路径', true);
+            return;
+        }
+        document.getElementById('J_player').innerHTML =
+            '<audio controls preload="none" src="' + url.replace(/"/g, '&quot;') + '"></audio>';
+        showMsg('如无法播放，请确认该地址是可直接访问的音频文件（而非播放页地址）', false);
+    };
+
+    dialog.onok = function () {
+        var url = getUrl();
+        if (!url) { showMsg('请先填写音频地址', true); return; }
+        if (!/^(https?:\/\/|\/|#)/i.test(url)) {
+            showMsg('地址格式不支持', true);
+            return;
+        }
+        music.insert(url);
+    };
+
+    dialog.oncancel = function () {
+        document.getElementById('J_player').innerHTML = '';
+    };
+</script>
+</body>
+</html>

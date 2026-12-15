@@ -1,0 +1,176 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+
+<main class="m-main m-section-space">
+  <div class="m-container">
+    <div class="m-user-layout">
+      {include="user/nav"}
+
+      <div class="m-user-main">
+        <!-- Wallet Balance Card -->
+        <div class="m-wallet-overview-grid">
+          <div class="m-wallet-card balance-card">
+            <div class="m-wallet-card-header">
+              <span class="m-wallet-card-tag">可用余额</span>
+              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+            </div>
+            <div class="m-wallet-card-body">
+              <span class="m-currency">￥</span>
+              <h2 class="m-balance-num">{fun number_format($member['money'], 2)}</h2>
+            </div>
+            <div class="m-wallet-card-footer">
+              <span>支持全站商品、模板及服务直接扣款</span>
+            </div>
+          </div>
+
+          <div class="m-wallet-card points-card">
+            <div class="m-wallet-card-header">
+              <span class="m-wallet-card-tag">累计积分</span>
+              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            </div>
+            <div class="m-wallet-card-body">
+              <h2 class="m-balance-num">{fun intval($member['jifen'])}</h2>
+              <span class="m-points-unit">Points</span>
+            </div>
+            <div class="m-wallet-card-footer">
+              <span>可用于兑换折扣券及特权权益</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recharge Panel -->
+        <div class="m-user-panel-card" style="margin-top:28px;">
+          <div class="m-panel-header">
+            <h3 class="m-panel-title">快速充值余额</h3>
+            <span class="text-muted" style="font-size:13px;">即充即用 · 极速到账</span>
+          </div>
+
+          <div class="m-panel-body">
+            <div class="m-recharge-section">
+              <label class="m-form-label">请选择充值面额:</label>
+              <div class="m-recharge-options-grid">
+                <button type="button" class="m-recharge-btn active" onclick="setRechargeAmount(50, this)">
+                  <span class="m-amount">￥50</span>
+                  <span class="m-desc">基础体验</span>
+                </button>
+                <button type="button" class="m-recharge-btn" onclick="setRechargeAmount(100, this)">
+                  <span class="m-amount">￥100</span>
+                  <span class="m-desc">热门推荐</span>
+                </button>
+                <button type="button" class="m-recharge-btn" onclick="setRechargeAmount(200, this)">
+                  <span class="m-amount">￥200</span>
+                  <span class="m-desc">商务首选</span>
+                </button>
+                <button type="button" class="m-recharge-btn" onclick="setRechargeAmount(500, this)">
+                  <span class="m-amount">￥500</span>
+                  <span class="m-desc">企业尊享</span>
+                </button>
+              </div>
+
+              <div class="m-custom-recharge-wrap">
+                <label class="m-form-label">自定义充值金额:</label>
+                <div class="m-custom-input-group">
+                  <span class="m-input-prefix">￥</span>
+                  <input type="number" id="customAmount" class="m-form-input" placeholder="输入金额..." value="50" min="1" step="1" oninput="onCustomAmountChange(this.value)" />
+                  <button type="button" class="m-btn m-btn-primary" onclick="submitRecharge()">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>确认充值</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buy / Transaction Log -->
+        <div class="m-user-panel-card" style="margin-top:28px;">
+          <div class="m-panel-header">
+            <h3 class="m-panel-title">资金明细与交易记录</h3>
+          </div>
+
+          <div class="m-panel-body">
+            {if(isset($lists) && count($lists) > 0)}
+            <div class="m-user-order-table-wrap">
+              <table class="m-user-table">
+                <thead>
+                  <tr>
+                    <th>交易单号</th>
+                    <th>类型</th>
+                    <th>说明</th>
+                    <th>金额</th>
+                    <th>时间</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {foreach $lists as $v}
+                  <tr>
+                    <td><span class="m-order-no-pill">{$v['orderno']}</span></td>
+                    <td>
+                      {if($v['type']==1)}
+                      <span class="m-status-badge status-success">+ 充值</span>
+                      {else}
+                      <span class="m-status-badge status-warning">- 消费</span>
+                      {/if}
+                    </td>
+                    <td>{$v['msg']}</td>
+                    <td>
+                      {if($v['type']==1)}
+                      <strong class="text-cyan">+￥{fun number_format($v['amount'], 2)}</strong>
+                      {else}
+                      <strong class="text-amber">-￥{fun number_format($v['amount'], 2)}</strong>
+                      {/if}
+                    </td>
+                    <td class="text-muted">{fun date('Y-m-d H:i:s', $v['addtime'])}</td>
+                  </tr>
+                  {/foreach}
+                </tbody>
+              </table>
+            </div>
+            {else}
+            <div class="m-empty-state">
+              <p>暂无任何充值与消费明细</p>
+            </div>
+            {/if}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+let curAmount = 50;
+
+function setRechargeAmount(amt, btn) {
+  curAmount = amt;
+  $('.m-recharge-btn').removeClass('active');
+  $(btn).addClass('active');
+  $('#customAmount').val(amt);
+}
+
+function onCustomAmountChange(val) {
+  curAmount = parseFloat(val) || 0;
+  $('.m-recharge-btn').removeClass('active');
+}
+
+function submitRecharge() {
+  const amt = parseFloat($('#customAmount').val()) || curAmount;
+  if (!amt || amt <= 0) {
+    alert('请输入大于 0 的有效充值金额！');
+    return;
+  }
+  if (!confirm('确认充值 ￥' + amt.toFixed(2) + ' 到当前账户余额吗？')) return;
+
+  $.post('/user/recharge', { money: amt, go: 1 }, function(res) {
+    if (res.code === 0) {
+      alert(res.msg || '充值成功！');
+      location.reload();
+    } else {
+      alert(res.msg || '充值失败！');
+    }
+  }, 'json');
+}
+</script>
+
+{include="footer"}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<meta name="referrer" content="never">
+	{include="style"}
+	<style>
+		.wc-tip { padding: 12px 16px; border-radius: 6px; margin-bottom: 15px; font-size: 13px; line-height: 1.6; }
+		.wc-tip a { color: #1e9fff; text-decoration: underline; font-weight: 600; margin-left: 6px; }
+		.type-tabs { margin-bottom: 15px; }
+		.type-tabs a { margin-right: 8px; }
+	</style>
+</head>
+<body>
+	<div class="x-nav">
+		<span class="layui-breadcrumb">
+			<a><cite>{fun JZLANG('首页')}</cite></a>
+			<a><cite>{fun JZLANG('微信公众号')}</cite></a>
+			<a><cite>{fun JZLANG('素材管理')}</cite></a>
+		</span>
+		<a class="layui-btn layui-btn-small" style="line-height:1.6em;margin-top:3px;float:right" href="javascript:location.replace(location.href);" title="{fun JZLANG('刷新')}">
+			<i class="iconfont" style="line-height:30px">&#xe6aa;</i>
+		</a>
+	</div>
+	<div class="x-body">
+		<div class="layui-card">
+			<div class="layui-card-body">
+				{if(!$hasWechatCreds)}
+				<div class="wc-tip layui-bg-orange">
+					<i class="layui-icon">&#xe60b;</i>
+					{fun JZLANG('提示：尚未绑定微信公众号凭据（AppID 与 AppSecret），无法从微信服务器拉取永久素材列表。')}
+					<a href="{fun U('Sys/ctype',['type'=>'wechatbind'])}">{fun JZLANG('前往配置公众号凭据 &gt;')}</a>
+				</div>
+				{/if}
+
+				<div class="type-tabs">
+					<a href="{fun U('Wechat/sucai',['type'=>'news'])}" class="layui-btn {if($data['type']=='news')}layui-btn-normal{else}layui-btn-primary{/if} layui-btn-sm">{fun JZLANG('图文素材')}</a>
+					<a href="{fun U('Wechat/sucai',['type'=>'image'])}" class="layui-btn {if($data['type']=='image')}layui-btn-normal{else}layui-btn-primary{/if} layui-btn-sm">{fun JZLANG('图片素材')}</a>
+					<a href="{fun U('Wechat/sucai',['type'=>'video'])}" class="layui-btn {if($data['type']=='video')}layui-btn-normal{else}layui-btn-primary{/if} layui-btn-sm">{fun JZLANG('视频素材')}</a>
+					<a href="{fun U('Wechat/sucai',['type'=>'voice'])}" class="layui-btn {if($data['type']=='voice')}layui-btn-normal{else}layui-btn-primary{/if} layui-btn-sm">{fun JZLANG('语音素材')}</a>
+				</div>
+
+				{if(isset($lists) && count($lists) > 0)}
+				<table class="layui-table">
+					<thead>
+						<tr>
+							<th style="width: 220px;">Media ID</th>
+							<th>{fun JZLANG('标题 / 名称')}</th>
+							<th>{fun JZLANG('更新时间')}</th>
+							<th>{fun JZLANG('链接 / 预览')}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{foreach $lists as $k=>$v}
+						<tr>
+							<td><code>{$v['media_id']}</code></td>
+							<td>{if(isset($v['news_item']) && isset($v['news_item'][0]))}{$v['news_item'][0]['title']}{else if(isset($v['name']))}{$v['name']}{else}-{/if}</td>
+							<td>{if(isset($v['update_time']))}{fun date('Y-m-d H:i:s',$v['update_time'])}{else}-{/if}</td>
+							<td>
+								{if($data['type']=='image' && isset($v['url']))}
+								<img src="{$v['url']}" style="max-height: 60px; border-radius: 4px;" />
+								{else if(isset($v['url']))}
+								<a href="{$v['url']}" target="_blank" style="color: #1e9fff;">{fun JZLANG('查看')}</a>
+								{else}
+								-
+								{/if}
+							</td>
+						</tr>
+						{/foreach}
+					</tbody>
+				</table>
+				{else}
+				<div style="padding: 40px; text-align: center; color: #999;">
+					<i class="layui-icon" style="font-size: 48px; color: #ccc;">&#xe60a;</i>
+					<p style="margin-top: 10px;">{fun JZLANG('暂无素材数据（如已在微信公众平台上传素材，请先配置并验证公众号凭据）')}</p>
+				</div>
+				{/if}
+			</div>
+		</div>
+	</div>
+
+	<script>
+	layui.use(['element', 'layer'], function(){
+		var $ = layui.jquery, element = layui.element, layer = layui.layer;
+	});
+	</script>
+</body>
+</html>

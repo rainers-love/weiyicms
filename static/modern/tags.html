@@ -1,0 +1,23 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+{include="banner"}
+
+<main class="m-main m-section-space">
+  <div class="m-container">
+    <div class="m-single-page-card">
+      <h2 class="m-section-title" style="margin-bottom: 24px;">全站热门标签聚合</h2>
+      <div class="m-tag-cloud" style="gap: 12px;">
+        {if($lists)}
+        {foreach $lists as $v}
+        <a href="{$v['url']}" class="m-cloud-tag" style="font-size: 14px; padding: 8px 18px;">
+          {$v['keywords']} <span style="opacity: 0.6; font-size: 12px;">({$v['number']})</span>
+        </a>
+        {/foreach}
+        {/if}
+      </div>
+    </div>
+  </div>
+</main>
+
+{include="footer"}

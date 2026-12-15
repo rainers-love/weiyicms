@@ -1,0 +1,14 @@
+# Changelog
+
+本项目遵循 [Semantic Versioning 2.0.0](https://semver.org/) 与 [Keep a Changelog](https://keepachangelog.com/) 规范。
+
+## [2.0.0] - 2026-12-15
+
+### Added
+- 建立 `WeiyiCMS v2.0.0` 纯 Node.js（Express + MySQL2 + WeiyiView）版本基线。
+- 前台系统：现代深色主题（`static/modern`）、7 段式模板架构、商品详情与购物结算闭环、完整会员中心（订单/钱包/收藏/投稿/站内通知）。
+- 后台系统：18 个管理控制器与 Layui 后台视图，支持栏目/模型/字段/内容/订单/会员/回收站/访问统计/安全审计与系统配置。
+- 安全与扩展模块：参数化查询构造器、`AsyncLocalStorage` 会话隔离、`LoginGuard` 防爆破、`HtmlPurifier` 富文本净化、安全文件上传、SVG 验证码、字段级操作审计（`AdminLog`）。
+- AI / GEO 支持：自动生成 Schema.org JSON-LD、`llms.txt` / `llms-full.txt` / `llms-faq.txt` 与 GEO 后台检测。
+- 容器与进程部署配置：`Dockerfile`、`docker-compose.yml`、`ecosystem.config.js`、`nginx.conf.example`。
+- 工程版本管理基础设施：`.gitignore`、`.gitattributes`、`.env.example`、`scripts/release.js` 与 `docs/VERSIONING.md`，并将 `conf/config.js` 版本号统一关联至 `package.json`。

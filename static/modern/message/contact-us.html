@@ -1,0 +1,127 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+{include="banner"}
+
+<main class="m-main m-section-space">
+  <div class="m-container">
+    <div class="m-contact-grid">
+      <!-- Contact Info Cards -->
+      <div class="m-contact-info-col">
+        <h2 class="m-section-title">与我们取得联系</h2>
+        <p class="m-section-desc">无论您有技术咨询、企业定制需求还是商务合作意向，我们随时欢迎您的垂询。</p>
+
+        <div class="m-contact-cards">
+          {if(isset($webconf['web_tel']) && $webconf['web_tel'])}
+          <div class="m-contact-card">
+            <div class="m-contact-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            </div>
+            <div>
+              <h4 class="m-card-label">联系电话</h4>
+              <p class="m-card-val"><a href="tel:{$webconf['web_tel']}">{$webconf['web_tel']}</a></p>
+            </div>
+          </div>
+          {/if}
+
+          {if(isset($webconf['web_email']) && $webconf['web_email'])}
+          <div class="m-contact-card">
+            <div class="m-contact-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            </div>
+            <div>
+              <h4 class="m-card-label">咨询邮箱</h4>
+              <p class="m-card-val"><a href="mailto:{$webconf['web_email']}">{$webconf['web_email']}</a></p>
+            </div>
+          </div>
+          {/if}
+
+          {if(isset($webconf['web_address']) && $webconf['web_address'])}
+          <div class="m-contact-card">
+            <div class="m-contact-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </div>
+            <div>
+              <h4 class="m-card-label">办公地址</h4>
+              <p class="m-card-val">{$webconf['web_address']}</p>
+            </div>
+          </div>
+          {/if}
+        </div>
+      </div>
+
+      <!-- Feedback Form -->
+      <div class="m-contact-form-col">
+        <div class="m-contact-form-card">
+          <h3 class="m-form-card-title">给我们留言</h3>
+          <p class="m-form-card-sub">请填写以下信息，我们的专业顾问将在 24 小时内与您联系。</p>
+
+          <form action="/message/index" method="POST" class="m-contact-form" onsubmit="return handleMessageSubmit(this)">
+            <input type="hidden" name="title" value="{$type['classname']}">
+            <div class="m-form-group">
+              <label class="m-label"><span class="m-required">*</span> 您的称呼</label>
+              <input type="text" name="user" class="m-input" placeholder="例如：李先生 / 张女士" required />
+            </div>
+
+            <div class="m-form-group">
+              <label class="m-label"><span class="m-required">*</span> 联系手机</label>
+              <input type="tel" name="tel" class="m-input" placeholder="请输入有效手机号" required />
+            </div>
+
+            <div class="m-form-group">
+              <label class="m-label">联系邮箱</label>
+              <input type="email" name="email" class="m-input" placeholder="请输入常用电子邮箱" />
+            </div>
+
+            <div class="m-form-group">
+              <label class="m-label"><span class="m-required">*</span> 留言内容</label>
+              <textarea name="body" class="m-textarea" rows="4" placeholder="请详细描述您的需求或疑问..." required></textarea>
+            </div>
+
+            <div class="m-form-group">
+              <label class="m-label"><span class="m-required">*</span> 验证码</label>
+              <div class="m-vercode-wrap">
+                <input type="text" name="vercode" class="m-input" placeholder="请输入图片验证码" maxlength="6" required />
+                <img id="msg-yzm" class="m-vercode-img" src="/common/vercode?name=message_vercode" onclick="this.src='/common/vercode?name=message_vercode&'+Math.random()" title="点击换一张" alt="验证码" />
+              </div>
+            </div>
+
+            <button type="submit" class="m-btn m-btn-primary m-btn-lg m-btn-block">
+              <span>立即提交留言</span>
+              <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+function handleMessageSubmit(form) {
+  layui.use(['layer'], function() {
+    var layer = layui.layer;
+    var $ = layui.$;
+    var data = $(form).serialize();
+    $.post('/message/index', data + '&ajax=1', function(res) {
+      if (typeof res === 'string') {
+        try { res = JSON.parse(res); } catch(e) {}
+      }
+      if (res.code === 0) {
+        layer.msg(res.msg || '提交成功，感谢您的反馈！', { icon: 6, time: 2000 }, function() {
+          form.reset();
+          var img = document.getElementById('msg-yzm');
+          if (img) img.src = '/common/vercode?name=message_vercode&' + Math.random();
+        });
+      } else {
+        layer.msg(res.msg || '提交失败，请重试', { icon: 5, time: 2000 });
+        var img = document.getElementById('msg-yzm');
+        if (img) img.src = '/common/vercode?name=message_vercode&' + Math.random();
+      }
+    }, 'json');
+  });
+  return false;
+}
+</script>
+
+{include="footer"}

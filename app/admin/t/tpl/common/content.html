@@ -1,0 +1,136 @@
+<div class="layui-input-block" style="width:100%;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+    <div class="layui-btn-group">
+      <button type="button" id="btn-toggle-source-body" class="layui-btn layui-btn-xs layui-btn-primary" title="查看并直接编辑HTML源码">
+        <i class="layui-icon">&#xe64e;</i> HTML 源码
+      </button>
+      <button type="button" id="btn-clean-empty-body" class="layui-btn layui-btn-xs layui-btn-primary" title="清理多余的空段落">
+        <i class="layui-icon">&#xe639;</i> 清除空行
+      </button>
+    </div>
+    <span id="editor-mode-tip-body" style="font-size:12px; color:#999;">当前模式：可视化编辑</span>
+  </div>
+  <div id="wangeditor-wrap-body" style="border: 1px solid #dcdfe6; border-radius: 4px; background:#fff; position: relative; z-index: 10;">
+    <div id="wangeditor-toolbar-body" style="border-bottom: 1px solid #eee;"></div>
+    <div id="wangeditor-editor-body" style="height: 380px; overflow-y: hidden;"></div>
+  </div>
+  <div id="ueditor-wrap-body" style="display:none; border: 1px solid #ccc; background:#fff;">
+    <script id="editor-body" type="text/plain" style="height: 350px; width:100%;"></script>
+  </div>
+  <textarea id="editor-content-textarea-body" style="display:none; width:100%; height:380px; font-family:Consolas, Monaco, monospace; font-size:13px; line-height:1.6; padding:10px; border:1px solid #dcdfe6; border-radius:4px; box-sizing:border-box; background:#282c34; color:#abb2bf; resize:vertical;" name="body">{if($data)}{$data['body']}{/if}</textarea>
+</div>
+
+<script>
+$(document).ready(function(){
+  var textareaId = "editor-content-textarea-body";
+  var ta = document.getElementById(textareaId);
+  var initialHtml = ta ? ta.value : "";
+
+  // 1. 优先使用现代化轻量级 WangEditor 5
+  if (window.wangEditor && window.wangEditor.createEditor) {
+    try {
+      var editor = window.wangEditor.createEditor({
+        selector: "#wangeditor-editor-body",
+        html: initialHtml || "<p></p>",
+        config: {
+          placeholder: "请输入内容...",
+          onChange: function(ed) {
+            if (ta) ta.value = ed.getHtml();
+          },
+          MENU_CONF: {
+            uploadImage: {
+              server: "{fun U('Common/uploads')}",
+              fieldName: "file",
+              maxFileSize: 50 * 1024 * 1024,
+              customInsert: function(res, insertFn) {
+                if (res && res.code === 0 && res.url) {
+                  insertFn(res.url, "", "");
+                } else {
+                  layer.msg((res && (res.error || res.msg)) || "图片上传失败", { icon: 5 });
+                }
+              }
+            },
+            uploadVideo: {
+              server: "{fun U('Common/uploads')}",
+              fieldName: "file",
+              maxFileSize: 500 * 1024 * 1024,
+              customInsert: function(res, insertFn) {
+                if (res && res.code === 0 && res.url) {
+                  insertFn(res.url, "");
+                } else {
+                  layer.msg((res && (res.error || res.msg)) || "视频上传失败", { icon: 5 });
+                }
+              }
+            }
+          }
+        }
+      });
+      var toolbar = window.wangEditor.createToolbar({
+        editor: editor,
+        selector: "#wangeditor-toolbar-body",
+        config: {
+          excludeKeys: ["fullScreen"]
+        }
+      });
+      window.editor = editor;
+    } catch(e) {
+      console.warn("[WangEditor Init Failed, fallback to UEditor]", e);
+    }
+  }
+
+  // 2. 备用降级方案：百度 UEditor
+  if (!window.editor && window.JzUEditor) {
+    $("#wangeditor-wrap-body").hide();
+    $("#ueditor-wrap-body").show();
+    var ueditor = JzUEditor.create("editor-body", {
+      initialContent: initialHtml,
+      serverUrl: "{fun U('Uploads/index')}",
+      galleryUrl: "{fun U('Sys/pictures')}",
+      instanceId: "editor-body",
+      height: 350,
+      textareaId: textareaId
+    });
+    window.editor = ueditor;
+    if (ueditor) {
+      ueditor.addListener("contentChange", function () {
+        if (ta) ta.value = (window.JzUEditor && JzUEditor._getContentSafe) ? JzUEditor._getContentSafe(ueditor) : ueditor.getContent();
+      });
+    }
+  }
+
+  // 3. HTML源码查看与编辑切换功能
+  var isSourceMode = false;
+  $("#btn-toggle-source-body").on("click", function(){
+    if (!isSourceMode) {
+      var curHtml = (window.editor && window.editor.getHtml) ? window.editor.getHtml() : (ta ? ta.value : "");
+      if (ta) ta.value = curHtml;
+      $("#wangeditor-wrap-body").hide();
+      $("#ueditor-wrap-body").hide();
+      $(ta).show();
+      $(this).html('<i class="layui-icon">&#xe605;</i> 可视化模式').addClass('layui-btn-normal').removeClass('layui-btn-primary');
+      $("#editor-mode-tip-body").text("当前模式：HTML 源码编辑");
+      isSourceMode = true;
+    } else {
+      var newHtml = ta ? ta.value : "";
+      if (window.editor && window.editor.setHtml) {
+        window.editor.setHtml(newHtml);
+      } else if (window.editor && window.editor.setContent) {
+        window.editor.setContent(newHtml);
+      }
+      $(ta).hide();
+      $("#wangeditor-wrap-body").show();
+      $(this).html('<i class="layui-icon">&#xe64e;</i> HTML 源码').removeClass('layui-btn-normal').addClass('layui-btn-primary');
+      $("#editor-mode-tip-body").text("当前模式：可视化编辑");
+      isSourceMode = false;
+    }
+  });
+
+  $("#btn-clean-empty-body").on("click", function(){
+    var c = (ta ? ta.value : "");
+    var cleaned = c.replace(/<p>(&nbsp;|\s)*<\/p>/gi, "").replace(/<p>(<br\s*\/?>)+<\/p>/gi, "");
+    if (ta) ta.value = cleaned;
+    if (window.editor && window.editor.setHtml) window.editor.setHtml(cleaned);
+    layer.msg("空行已清除", { icon: 1, time: 800 });
+  });
+});
+</script>

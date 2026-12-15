@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	{include="style"}
+
+</head>
+
+<body>
+<div class="x-nav">
+      <span class="layui-breadcrumb">
+        <a>{fun JZLANG('首页')}</a>
+        <a>{$molds['name']}{fun JZLANG('管理')}</a>
+        <a><cite>{$molds['name']}{fun JZLANG('列表')}</cite></a>
+      </span>
+	<a class="layui-btn layui-btn-small" style="line-height:1.6em;margin-top:3px;float:right" href="javascript:location.replace(location.href);" title="{fun JZLANG('刷新')}">
+		<i class="iconfont" style="line-height:30px">&#xe6aa;</i></a>
+</div>
+<div class="x-body">
+
+	<div class="layui-card">
+		<div class="layui-card-body">
+			<form class="layui-form" action="">
+				<xblock>
+					<div class="layui-form-item">
+						{if(checkAction('Classtype/changeClass'))}
+						<div class="layui-input-inline">
+							<select name="tid" lay-filter="tid" lay-search="" class="layui-inline autosubmit layui-btn-sm">
+								<option value="">{fun JZLANG('请选择栏目')}</option>
+								<option value="0">{fun JZLANG('顶级')}</option>
+								{foreach $classtypes as $v}
+								<option {if($tid==$v['id'])} selected="selected" {/if}value="{$v['id']}">{fun str_repeat('--', $v['level'])} {$v['classname']}</option>
+								{/foreach}
+							</select>
+						</div>
+						{/if}
+						{if(checkAction('Classtype/addclass'))}
+						<div class="layui-input-inline"  style="width:auto;">
+							<a class="layui-btn layui-btn-sm"  onclick="x_admin_show('{fun JZLANG('新增')}','{fun U('Classtype/addclass')}')" >{fun JZLANG('新增')}</a>
+						</div>
+						{/if}
+						{if(checkAction('Classtype/addmany'))}
+						<div class="layui-input-inline"  style="width:auto;">
+							<a class="layui-btn layui-btn-sm"  onclick="x_admin_show('{fun JZLANG('批量新增')}','{fun U('Classtype/addmany')}')" >{fun JZLANG('批量新增')}</a>
+						</div>
+						{/if}
+
+
+					</div>
+
+					<span class="x-right" style="line-height:40px"></span>
+				</xblock>
+				<div class="row" style="overflow-x: auto;">
+					<table   style="width:100%;  white-space:nowrap" class="layui-table layui-form">
+						<thead>
+						<tr>
+							<th>
+								<div class="layui-unselect header layui-form-checkbox" lay-skin="primary"><i class="layui-icon">&#xe605;</i></div>
+							</th>
+							<th width="70">ID</th>
+							<th width="50">{fun JZLANG('排序')}</th>
+
+							<th >{$molds['name']}</th>
+							<th >列表模板</th>
+							<th >详情模板</th>
+							<th width="100">{fun JZLANG('导航显示')}</th>
+							<th >{fun JZLANG('快捷操作')}</th>
+							<th >{fun JZLANG('操作')}</th>
+						</thead>
+						<tbody class="x-cate">
+						{loop table="classtype" pid="0" orderby="orders desc" as="v"}
+						<tr cate-id="{$v['id']}" fid="{$v['pid']}" class="cate-parent-row" {if($v['pid']!=0)}style="display:none;"{/if}>
+						<td>
+							<div class="layui-unselect layui-form-checkbox" lay-skin="primary" data-id="{$v['id']}"><i class="layui-icon">&#xe605;</i></div>
+						</td>
+						<td>{$v['id']}</td>
+						<td>
+							{if(checkAction('Classtype/editClassOrders'))}
+							<input type="text" class="layui-input x-sort"  name="order" value="{$v['orders']}">
+							{else}
+							{$v['orders']}
+							{/if}
+						</td>
+
+												<td>
+							<span class="cate-badge-parent">顶级</span>
+							{if($classtypedata[$v['id']]['haschild'])}
+							<i class="layui-icon cate-toggle" onclick="toggleChildren({$v['id']},this)" status="true" title="展开/收起">&#xe623;</i>
+							{/if}
+							<span class="cate-name-parent">{$v['classname']}</span>
+						</td>
+						<td>{$v['lists_html']}</td>
+						<td>{$v['details_html']}</td>
+						{if($admin['classcontrol']==0 ||$admin['isadmin'] || strpos($tids,','.$v['id'].',')!==false)}
+						<td class="td-status" >
+							{if($v['isclose']==0)}
+							{if(checkAction('Classtype/change_status'))}
+							<input type="checkbox" value="{$v['id']}" name="switch" lay-filter="status"   lay-text="{fun JZLANG('显示|隐藏')}"  lay-skin="switch" {if($v['isshow']==1)}checked{/if}>
+							{else}
+							{if($v['isshow']==1)}
+							<span class="layui-badge layui-bg-green">{fun JZLANG('显示')}</span>
+							{else}
+							<span class="layui-badge">{fun JZLANG('隐藏')}</span>
+							{/if}
+							{/if}
+							{else}
+							已关闭
+							{/if}
+						</td>
+
+						<td class="td-manage">
+							{if(checkAction('Classtype/addclass'))}
+							<a  class="layui-btn layui-btn-warm layui-btn-xs"  onclick="x_admin_show('{fun JZLANG('添加下级')}','{fun U('Classtype/addclass',array('pid'=>$v['id'],'biaoshi'=>$v['molds']))}')" >{fun JZLANG('添加下级')}</a>
+							{/if}
+							{if(checkAction('Fields/index'))}
+							<a class="layui-btn layui-btn-normal layui-btn-xs"  onclick="x_admin_show('{fun JZLANG('字段管理')}','{fun U('Fields/index',array('molds'=>$v['molds']))}')" >{fun JZLANG('字段管理')}</a>
+							{/if}
+
+							{if($v['molds']=='article')}
+							{if(checkAction('Article/addarticle'))}
+							<a  class="layui-btn  layui-btn-xs"  onclick="x_admin_show('{fun JZLANG('新增文章')}','{fun U('Article/addarticle',['tid'=>$v['id']])}')" >{fun JZLANG('新增文章')}</a>
+							{/if}
+							{else if($v['molds']=='product')}
+							{if(checkAction('Product/addproduct'))}
+							<a  class="layui-btn  layui-btn-xs"  onclick="x_admin_show('{fun JZLANG('新增商品')}','{fun U('Product/addproduct',['tid'=>$v['id']])}')" >{fun JZLANG('新增商品')}</a>
+							{/if}
+							{else}
+							{if($v['molds']!='message' && $v['molds']!='page')}
+							{if(checkAction('Extmolds/addmolds/molds/'.$v['molds']))}
+							<a  class="layui-btn  layui-btn-xs"  onclick="x_admin_show('{fun JZLANG('新增内容')}','{fun U('Extmolds/addmolds',array('molds'=>$v['molds'],'tid'=>$v['id']))}')" >{fun JZLANG('新增内容')}</a>
+							{/if}
+							{/if}
+							{/if}
+
+						</td>
+						<td class="td-manage">
+							{if(checkAction('Classtype/editclass'))}
+							<a class="layui-btn layui-btn layui-btn-xs"  onclick="x_admin_show('{fun JZLANG('编辑')}','{fun U('Classtype/editclass',array('id'=>$v['id']))}')" >{fun JZLANG('编辑')}</a>
+							{/if}
+
+							<a href="{$classtypedata[$v['id']]['url']}" class="layui-btn layui-btn-normal layui-btn layui-btn-xs"  target="_blank">{fun JZLANG('预览')}</a>
+							{if(checkAction('Classtype/deleteclass'))}
+							<a class="layui-btn-danger layui-btn layui-btn-xs"  onclick="member_del(this,'{$v['id']}')" href="javascript:;" >{fun JZLANG('删除')}</a>
+							{/if}
+						</td>
+						{else}
+						<td class="td-status" >
+							{if($v['isshow']==1)}
+							<span class="layui-badge layui-bg-green">{fun JZLANG('显示')}</span>
+							{else}
+							<span class="layui-badge">{fun JZLANG('隐藏')}</span>
+							{/if}
+						</td>
+						<td class="td-manage">-</td>
+						<td class="td-manage">-</td>
+
+
+						{/if}
+
+						</tr>
+						{/loop}
+
+						</tbody>
+					</table>
+
+				</div>
+			</form>
+		</div>
+	</div>
+	<input type="hidden" value="" id="changeids">
+
+</div>
+
+<style type="text/css">
+/* 父级与子级栏目视觉层次区分 */
+.cate-parent-row {
+	background-color: #ffffff !important;
+	font-weight: 500;
+}
+.cate-parent-row:hover {
+	background-color: #f8fafc !important;
+}
+.cate-badge-parent {
+	display: inline-block;
+	background: #eff6ff;
+	color: #2563eb;
+	border: 1px solid #bfdbfe;
+	font-size: 11px;
+	padding: 1px 6px;
+	border-radius: 4px;
+	margin-right: 6px;
+	font-weight: 600;
+	vertical-align: middle;
+}
+.cate-name-parent {
+	color: #1e293b;
+	font-size: 14px;
+	font-weight: 600;
+	vertical-align: middle;
+}
+
+.cate-child-row {
+	background-color: #fcfdfe !important;
+	transition: background-color .15s ease;
+}
+.cate-child-row:hover {
+	background-color: #f1f5f9 !important;
+}
+.cate-child-row.cate-level-1 {
+	border-left: 3px solid #3b82f6;
+}
+.cate-child-row.cate-level-2 {
+	border-left: 3px solid #6366f1;
+}
+.cate-child-row.cate-level-3 {
+	border-left: 3px solid #8b5cf6;
+}
+.cate-child-row.cate-level-4 {
+	border-left: 3px solid #06b6d4;
+}
+
+.tree-branch {
+	color: #94a3b8;
+	font-family: monospace;
+	font-weight: 600;
+	margin-right: 4px;
+	vertical-align: middle;
+}
+.cate-badge-child {
+	display: inline-block;
+	background: #f1f5f9;
+	color: #475569;
+	border: 1px solid #e2e8f0;
+	font-size: 11px;
+	padding: 1px 5px;
+	border-radius: 3px;
+	margin-right: 6px;
+	font-weight: 500;
+	vertical-align: middle;
+}
+.cate-name-child {
+	color: #334155;
+	font-size: 13.5px;
+	vertical-align: middle;
+}
+.cate-toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	line-height: 20px;
+	margin-right: 4px;
+	cursor: pointer;
+	color: #64748b;
+	border-radius: 4px;
+	transition: all .2s;
+	vertical-align: middle;
+}
+.cate-toggle:hover {
+	background: #e2e8f0;
+	color: #1e293b;
+}
+</style>
+
+<script>
+	layui.use(['form'], function(){
+		form = layui.form;
+		form.on('switch(status)', function (data) {
+			$.post("{fun U('change_status')}",{id:data.elem.value},function(r){ });
+		});
+		form.on('switch(type)', function(data){
+			if(!data.elem.checked){
+				$(".x-cate tr").each(function(){
+					if($(this).attr('fid')!=0){
+						$(this).css('display','none');
+					}
+				});
+				$(".x-show").attr('status','true').html('&#xe623;');
+			}else{
+
+				$(".x-cate tr").each(function(){
+					if($(this).attr('fid')!=0){
+						$(this).css('display','table-row');
+					}
+				});
+				$(".x-show").attr('status','false').html('&#xe625;');
+			}
+		});
+		form.on('select(tid)',function(data){
+			if(data.value!=''){
+				var tids = tableCheck.getData().join(',');
+				if(tids==''){
+					layer.alert('{fun JZLANG('请选择对象')}！');return false;
+				}
+				$.post('{fun U('Classtype/changeClass')}',{pid:data.value,tids:tids},function(r){
+					console.log(r);
+					if(r.code==0){
+						layer.msg('{fun JZLANG('操作成功！')}', {
+							time:1000,icon:6
+						},function(){
+							window.location.reload();
+						})
+					}else{
+						layer.alert(r.msg);
+					}
+
+
+				},'json');
+
+
+			}
+			return false;
+		})
+
+	});
+
+	$(document).ready(function(){
+
+		$(document).on("change",".x-sort",function(){
+			var id = $(this).parent().parent().attr('cate-id');
+			var order = $(this).val();
+
+			$.post('{fun U('Classtype/editClassOrders')}',{id:id,orders:order},function(r){
+				window.location.reload();
+			});
+		})
+
+	});
+
+
+	function toggleChildren(id, t) {
+		var $t = $(t);
+		var status = $t.attr('status');
+		var tr = $t.closest('tr');
+		id = String(id);
+
+		if (status === 'true') {
+			// 当前是折叠状态，点击展开
+			var existing = $(".x-cate tr[fid='" + id + "']");
+			if (existing.length > 0) {
+				// 已经加载过，直接显示
+				existing.show();
+				$t.attr('status', 'false').html('&#xe625;');
+			} else {
+				// 尚未加载，通过 AJAX 获取
+				var index = layer.load(2, { shade: [0.1, '#fff'] });
+				$.post("{fun U('Classtype/getchildren')}", { id: id }, function(res) {
+					layer.close(index);
+					if (!res || res.trim() === '') {
+						layer.msg('{fun JZLANG('暂无下级栏目')}', { time: 1000 });
+						return;
+					}
+					tr.after(res);
+					$t.attr('status', 'false').html('&#xe625;');
+					layui.use(['form'], function() {
+						layui.form.render();
+					});
+				});
+			}
+		} else {
+			// 当前是展开状态，点击收起（隐藏所有子级与后代栏目，不从 DOM 移除）
+			$t.attr('status', 'true').html('&#xe623;');
+			hideChildren(id);
+		}
+	}
+
+	// 兼容老调用
+	function getchildren(id, t) {
+		toggleChildren(id, t);
+	}
+
+	function hideChildren(pid) {
+		$(".x-cate tr[fid='" + pid + "']").each(function() {
+			var cid = $(this).attr('cate-id');
+			hideChildren(cid);
+			$(this).hide();
+			$(this).find('.cate-toggle').attr('status', 'true').html('&#xe623;');
+		});
+	}
+
+	function member_del(obj,id){
+		layer.confirm('{fun JZLANG('确认要删除吗？')}',function(index){
+			//发异步删除数据
+			$.post('{fun U('Classtype/deleteclass')}',{id:id},function(r){
+				r = JSON.parse(r);
+
+				if(r.status==0){
+					layer.msg(r.info, {
+						icon:5
+					});
+				}else{
+					layer.msg('{fun JZLANG('删除成功！')}', {
+						time:1000,icon:6
+					},function(){
+						$(obj).parents("tr").remove();
+						layer.msg('{fun JZLANG('已删除!')}',{icon:1,time:1000});
+					});
+
+				}
+
+			});
+
+
+
+
+		});
+	}
+
+
+
+	function delAll (argument) {
+
+		var data = tableCheck.getData();
+
+		layer.confirm('{fun JZLANG('确认要删除吗？')}'+data,function(index){
+			//捉到所有被选中的，发异步进行删除
+			layer.msg('{fun JZLANG('删除成功')}', {icon: 1});
+			$(".layui-form-checked").not('.header').parents('tr').remove();
+		});
+	}
+</script>
+
+</body>
+
+</html>

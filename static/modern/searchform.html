@@ -1,0 +1,9 @@
+<!-- Modern Search Widget -->
+<div class="m-widget m-search-widget">
+  <h4 class="m-widget-title">站内检索</h4>
+  <form class="m-widget-search-form" action="/search" method="get">
+    <input type="hidden" name="molds" value="{if(isset($type['molds']))}{$type['molds']}{/if}">
+    <input type="text" autocomplete="off" class="m-input" placeholder="输入关键词搜索..." name="word" value="{if(isset($word))}{$word}{/if}">
+    <button type="submit" class="m-btn m-btn-primary m-btn-sm">搜索</button>
+  </form>
+</div>

@@ -1,0 +1,57 @@
+	<title>{fun webConf('web_name')} - 管理系统</title>
+	<meta name="renderer" content="webkit|ie-comp|ie-stand">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width,user-scalable=yes, minimum-scale=0.4, initial-scale=0.8,target-densitydpi=low-dpi" />
+    <meta http-equiv="Cache-Control" content="no-siteapp" />
+    <meta name="author" content="WeiyiCMS"> 
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="{__Tpl_style__}/style/fonts/iconfont.css?v=1">
+	<link rel="stylesheet" href="{__Tpl_style__}/style/css/xadmin.css?v=7">
+	<link rel="stylesheet" href="{__Tpl_style__}/style/css/style.css?v=7">
+    <link rel="stylesheet" href="{__Tpl_style__}/style/css/theme-tabler.css?v=7">
+    <script type="text/javascript" src="{__Tpl_style__}/style/js/jquery.min.js"></script>
+	<script>
+	// 全局防御式 JSON.parse：避免 jQuery 自动解析 JSON 后模板代码重复 JSON.parse 导致抛错
+	(function() {
+		if (typeof JSON !== 'undefined' && JSON.parse && !window._safeJsonParseInstalled) {
+			window._safeJsonParseInstalled = true;
+			var _nativeParse = JSON.parse;
+			JSON.parse = function(text, reviver) {
+				if (text !== null && typeof text === 'object') {
+					return text;
+				}
+				if (typeof text !== 'string') {
+					return text;
+				}
+				try {
+					return _nativeParse.call(JSON, text, reviver);
+				} catch (e) {
+					try {
+						return (new Function('return ' + text))();
+					} catch (e2) {
+						return text;
+					}
+				}
+			};
+		}
+	})();
+	</script>
+
+    <script src="/static/common/layui/layui.js?v=2.6.8" charset="utf-8"></script>
+	<script type="text/javascript" src="{__Tpl_style__}/style/js/xadmin.js?v=2.1"></script>
+	<script type="text/javascript" src="/static/common/clipboard.js"></script>
+	<script type="text/javascript" charset="utf-8" src="{__Tpl_style__}/style/js/xm-select.js"></script>
+	<link rel="stylesheet" type="text/css" href="{__Tpl_style__}/style/tags/jquery.tagsinput.css" />
+	<script type="text/javascript" charset="utf-8" src="{__Tpl_style__}/style/tags/jquery.tagsinput.js"></script>
+	{if($webconf['admintpl']=='tpl')}
+	<script type="text/javascript" src="{__Tpl_style__}/style/js/target_page.js"></script>
+	{else}
+	<script type="text/javascript" src="{__Tpl_style__}/style/js/target_window.js"></script>
+	{/if}
+	<style>
+	.layui-form-item .layui-input-inline {
+		float: left;
+		width: 250px;
+		margin-right: 10px;
+	}
+	</style>

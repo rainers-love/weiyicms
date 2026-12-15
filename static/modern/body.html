@@ -1,0 +1,250 @@
+<!-- Modern Body Content Start -->
+<div class="m-body-wrapper">
+  <!-- Bento Core Capabilities -->
+  <section class="m-section m-bento-section">
+    <div class="m-container">
+      <div class="m-section-header text-center">
+        <span class="m-section-tag">核心优势</span>
+        <h2 class="m-section-title">为现代数字化建站重塑标准</h2>
+        <p class="m-section-desc">兼具极速性能、优雅交互与安全稳固架构，满足全场景建站需求</p>
+      </div>
+
+      <div class="m-bento-grid">
+        <!-- Card 1 -->
+        <div class="m-bento-card m-bento-lg">
+          <div class="m-bento-icon m-icon-gradient-1">
+            <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+          </div>
+          <h3 class="m-bento-title">全栈 Node.js 异步非阻塞架构</h3>
+          <p class="m-bento-text">
+            告别传统 PHP 频繁的进程创建与数据库重连损耗。基于 Node.js 原生事件轮询与连接池，单机轻松抗住上万级并发请求，页面直出速度提升 5 倍以上。
+          </p>
+          <div class="m-bento-pills">
+            <span class="m-pill">Event Loop</span>
+            <span class="m-pill">连接池优化</span>
+            <span class="m-pill">内存缓存</span>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="m-bento-card">
+          <div class="m-bento-icon m-icon-gradient-2">
+            <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          </div>
+          <h3 class="m-bento-title">极简灵活的数据模型</h3>
+          <p class="m-bento-text">
+            支持无限级分类、动态扩展字段与多模型自定义表单，无需改动底层即可实现产品库、技术文档、企业展示等复杂架构。
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="m-bento-card">
+          <div class="m-bento-icon m-icon-gradient-3">
+            <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <h3 class="m-bento-title">内生企业级安全体系</h3>
+          <p class="m-bento-text">
+            全站参数化 SQL 防注入、严格 XSS 过滤、动态图形验证码、高强度 Argon2/Bcrypt 口令加密策略，从根源保障系统与业务资产安全。
+          </p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="m-bento-card m-bento-lg">
+          <div class="m-bento-icon m-icon-gradient-4">
+            <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+          </div>
+          <h3 class="m-bento-title">前沿设计语言与全端自适应</h3>
+          <p class="m-bento-text">
+            融合现代 UI 趋势：微光玻璃拟态（Glassmorphism）、流动渐变色彩、顺畅的卡片微交互与自适应网格，在桌面与移动端均呈现出色的视觉质感。
+          </p>
+          <div class="m-bento-pills">
+            <span class="m-pill">Glassmorphism</span>
+            <span class="m-pill">微交互动画</span>
+            <span class="m-pill">移动自适应</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Products Showcase Using zfc:loop -->
+  <section class="m-section m-products-section">
+    <div class="m-container">
+      <div class="m-section-header-row">
+        <div>
+          <span class="m-section-tag">精选方案</span>
+          <h2 class="m-section-title">热门模板与解决方案</h2>
+        </div>
+        <a href="/product.html" class="m-section-link">
+          <span>查看全部方案</span>
+          <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+        </a>
+      </div>
+
+      <div class="m-product-grid">
+        {zfc:loop table="product" notempty="litpic" orderby="orders desc, addtime desc" isshow="1" limit="6" as="v"}
+        <div class="m-product-card">
+          <a href="{$v['url']}" class="m-product-thumb-wrap">
+            <img src="{$v['litpic']}" alt="{$v['title']}" class="m-product-thumb" loading="lazy" />
+            <div class="m-product-overlay">
+              <span class="m-btn m-btn-primary m-btn-sm">查看详情</span>
+            </div>
+          </a>
+          <div class="m-product-body">
+            <div class="m-product-meta-top">
+              <span class="m-product-category">精选方案</span>
+              <span class="m-product-price">￥{$v['price']}</span>
+            </div>
+            <h3 class="m-product-title">
+              <a href="{$v['url']}">{$v['title']}</a>
+            </h3>
+            <div class="m-product-meta-bottom">
+              <span class="m-meta-date">{fun date('Y-m-d', $v['addtime'])}</span>
+              <span class="m-meta-hits">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                {$v['hits']}
+              </span>
+            </div>
+          </div>
+        </div>
+        {/zfc:loop}
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Articles & Tech Insights Using zfc:loop -->
+  <section class="m-section m-articles-section">
+    <div class="m-container">
+      <div class="m-section-header-row">
+        <div>
+          <span class="m-section-tag">资讯与教程</span>
+          <h2 class="m-section-title">最新技术与实践动态</h2>
+        </div>
+        <a href="/news.html" class="m-section-link">
+          <span>浏览更多资讯</span>
+          <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+        </a>
+      </div>
+
+      <div class="m-article-grid">
+        {zfc:loop table="article" notempty="litpic" orderby="orders desc, addtime desc" isshow="1" limit="6" as="v"}
+        <article class="m-article-card">
+          <a href="{$v['url']}" class="m-article-thumb-wrap">
+            <img src="{$v['litpic']}" alt="{$v['title']}" class="m-article-thumb" loading="lazy" />
+          </a>
+          <div class="m-article-body">
+            <div class="m-article-meta">
+              <span class="m-article-author">{fun adminInfo($v['userid'],'name')}</span>
+              <span class="m-meta-sep">/</span>
+              <span class="m-article-date">{fun date('Y-m-d', $v['addtime'])}</span>
+            </div>
+            <h3 class="m-article-title">
+              <a href="{$v['url']}">{$v['title']}</a>
+            </h3>
+            <p class="m-article-desc">
+              {fun newstr($v['description'], 75)}
+            </p>
+            <div class="m-article-footer">
+              <a href="{$v['url']}" class="m-article-readmore">
+                <span>阅读全文</span>
+                <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              </a>
+              <span class="m-meta-hits">{$v['hits']} 次阅读</span>
+            </div>
+          </div>
+        </article>
+        {/zfc:loop}
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials / Customer Reviews Using zfc:loop -->
+  <section class="m-section m-reviews-section">
+    <div class="m-container">
+      <div class="m-section-header text-center">
+        <span class="m-section-tag">用户声音</span>
+        <h2 class="m-section-title">来自行业客户与开发者的信赖</h2>
+        <p class="m-section-desc">倾听真实用户在使用我们平台过程中的体验与评价</p>
+      </div>
+
+      <div class="m-reviews-grid">
+        {zfc:loop table="pingjia" orderby="orders desc, id desc" isshow="1" limit="4" as="v"}
+        <div class="m-review-card">
+          <div class="m-review-quote">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" class="m-quote-icon"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+            <p class="m-review-body">{$v['body']}</p>
+          </div>
+          <div class="m-review-author">
+            <img src="{$v['litpic']}" alt="{$v['title']}" class="m-review-avatar" onerror="this.src='/static/cms/static/picture/user.png';" />
+            <div class="m-review-info">
+              <h4 class="m-review-name">{$v['title']}</h4>
+              <p class="m-review-title">{$v['zhiye']}</p>
+            </div>
+          </div>
+        </div>
+        {/zfc:loop}
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive FAQ Accordion -->
+  <section class="m-section m-faq-section">
+    <div class="m-container m-container-sm">
+      <div class="m-section-header text-center">
+        <span class="m-section-tag">常见问答</span>
+        <h2 class="m-section-title">解答您可能关心的问题</h2>
+        <p class="m-section-desc">关于系统部署、二次开发与架构特性的常见疑问</p>
+      </div>
+
+      <div class="m-faq-list">
+        <div class="m-faq-item active">
+          <button type="button" class="m-faq-question" onclick="toggleFaq(this)">
+            <span>系统如何保证高并发下的稳定性？</span>
+            <svg class="m-faq-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </button>
+          <div class="m-faq-answer">
+            <p>系统完全基于 Node.js 事件驱动与单线程异步非阻塞 I/O 构建，配合 MySQL 高效连接池管理与进程守护（如 PM2），即使在上万级并发访问下，内存与 CPU 开销也远低于传统多进程架构，具备毫秒级首屏响应能力。</p>
+          </div>
+        </div>
+
+        <div class="m-faq-item">
+          <button type="button" class="m-faq-question" onclick="toggleFaq(this)">
+            <span>zfc 标签系统与传统模板标签有什么区别？</span>
+            <svg class="m-faq-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </button>
+          <div class="m-faq-answer">
+            <p>zfc 标签系统是专门为现代 Node.js 异步渲染优化的高效标签语法。支持 <code>&#123;zfc:loop&#125;</code>、<code>&#123;zfc:nav&#125;</code>、<code>&#123;zfc:field&#125;</code>、<code>&#123;zfc:config&#125;</code> 等声明式调用，在编译期直接转化为原生异步 JavaScript，无任何多余抽象损耗。</p>
+          </div>
+        </div>
+
+        <div class="m-faq-item">
+          <button type="button" class="m-faq-question" onclick="toggleFaq(this)">
+            <span>如何进行企业级二次开发或对接外部系统？</span>
+            <svg class="m-faq-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </button>
+          <div class="m-faq-answer">
+            <p>所有控制器与服务均遵循清晰的 MVC 分层标准，内置标准 RESTful JSON API 支持，可轻松对接小程序、APP、企业微信或第三方 CRM/ERP 系统。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom CTA Action Banner -->
+  <section class="m-cta-banner">
+    <div class="m-container">
+      <div class="m-cta-card">
+        <div class="m-cta-glow"></div>
+        <div class="m-cta-content">
+          <h2 class="m-cta-title">准备好开启唯美卓越的内容管理体验了吗？</h2>
+          <p class="m-cta-subtitle">即刻开始构建属于您的现代化数字化门户，体验极速与安全。</p>
+          <div class="m-cta-buttons">
+            <a href="/contact.html" class="m-btn m-btn-primary m-btn-lg">立即咨询合作</a>
+            <a href="/about-us.html" class="m-btn m-btn-glass m-btn-lg">深入了解架构</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<!-- Modern Body Content End -->

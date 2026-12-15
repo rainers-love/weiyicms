@@ -1,0 +1,59 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+
+<main class="m-main m-section-space">
+  <div class="m-container">
+    <div class="m-user-layout">
+      {include="user/nav"}
+
+      <div class="m-user-main">
+        <div class="m-user-panel-card">
+          <div class="m-panel-header">
+            <h3 class="m-panel-title">个人资料设置</h3>
+            <span class="text-muted" style="font-size:13px;">更新您的基本资料与常用收件信息</span>
+          </div>
+
+          <div class="m-panel-body">
+            <form action="/user/userinfo" method="POST" class="m-user-form" id="mUserInfoForm">
+              <div class="m-form-group">
+                <label class="m-form-label">登录账号 (不可变更)</label>
+                <input type="text" class="m-form-input" value="{$member['username']}" disabled />
+              </div>
+
+              <div class="m-form-row-2">
+                <div class="m-form-group">
+                  <label class="m-form-label">联系电话 / 手机号码</label>
+                  <input type="tel" name="tel" class="m-form-input" value="{$member['tel']}" placeholder="便于接收订单物流与状态更新" />
+                </div>
+                <div class="m-form-group">
+                  <label class="m-form-label">电子邮箱</label>
+                  <input type="email" name="email" class="m-form-input" value="{$member['email']}" placeholder="接收订单交付、发票及重要通知" />
+                </div>
+              </div>
+
+              <div class="m-form-group">
+                <label class="m-form-label">默认交付 / 实体收件地址</label>
+                <input type="text" name="address" class="m-form-input" value="{$member['address']}" placeholder="如需实物发货或开具实体发票请填写" />
+              </div>
+
+              <div class="m-form-group">
+                <label class="m-form-label">个性签名 / 简介</label>
+                <textarea name="signature" class="m-form-textarea" rows="3" placeholder="填写一句话介绍自己...">{$member['signature']}</textarea>
+              </div>
+
+              <div class="m-form-actions">
+                <button type="submit" class="m-btn m-btn-primary m-btn-lg">
+                  <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                  <span>保存个人资料</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+{include="footer"}

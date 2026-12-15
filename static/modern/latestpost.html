@@ -1,0 +1,23 @@
+<!-- Modern Latest Posts Widget -->
+<div class="m-widget m-latest-widget">
+  <h4 class="m-widget-title">最新发布</h4>
+  <div class="m-latest-list">
+    {zfc:loop table="article" notempty="litpic" orderby="addtime desc" isshow="1" limit="5" as="v"}
+    <div class="m-latest-item">
+      <a href="{$v['url']}" class="m-latest-thumb-wrap">
+        <img src="{$v['litpic']}" alt="{$v['title']}" class="m-latest-thumb" loading="lazy" />
+      </a>
+      <div class="m-latest-info">
+        <h5 class="m-latest-title">
+          <a href="{$v['url']}">{$v['title']}</a>
+        </h5>
+        <div class="m-latest-meta">
+          <span>{fun date('m-d', $v['addtime'])}</span>
+          <span class="m-meta-sep">·</span>
+          <span>{$v['hits']} 次阅读</span>
+        </div>
+      </div>
+    </div>
+    {/zfc:loop}
+  </div>
+</div>

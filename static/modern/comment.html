@@ -1,0 +1,52 @@
+<!-- Modern Comment Section -->
+<div class="m-comment-section" id="comments">
+  <div class="m-comment-header">
+    <h3 class="m-comment-title">全部互动与点评 (<span id="jz_comment_num">{$zfc['comment_num']}</span>)</h3>
+  </div>
+
+  <!-- Comment List -->
+  <ol class="m-comment-list" id="jz_comment_list">
+    <!-- Populated via getmessagelist() -->
+  </ol>
+
+  <!-- Comment Pagination -->
+  <div class="m-comment-pagination">
+    <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="prevmessagelist()">上一页</button>
+    <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="nextmessagelist()">下一页</button>
+  </div>
+
+  <!-- Comment Form -->
+  <div class="m-comment-form-card">
+    <h4 class="m-form-title">发表您的观点</h4>
+    <form class="m-comment-form">
+      <input name="go" value="1" id="go" type="hidden" />
+      <input name="star" value="5" id="star" type="hidden" />
+      <input name="tid" id="tid" value="{$type['id']}" type="hidden" />
+      <input name="aid" id="aid" value="{$zfc['id']}" type="hidden" />
+      <input name="zid" value="0" id="zid" type="hidden" />
+      <input name="pid" value="0" id="pid" type="hidden" />
+
+      <div class="m-form-group">
+        <textarea
+          id="content"
+          name="textarea"
+          class="m-textarea"
+          rows="4"
+          {if(!$islogin)}disabled{/if}
+          placeholder="{if($islogin)}写下您的见解或疑问...{else}登录后即可参与互动讨论{/if}"
+        ></textarea>
+      </div>
+
+      <div class="m-form-action-row">
+        {if($islogin)}
+        <button type="button" class="m-btn m-btn-primary" onclick="sendmsg()">提交观点</button>
+        {else}
+        <div class="m-login-hint">
+          <span>您尚未登录，无法发表观点</span>
+          <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="openAuthModal('login')">立即登录</button>
+        </div>
+        {/if}
+      </div>
+    </form>
+  </div>
+</div>

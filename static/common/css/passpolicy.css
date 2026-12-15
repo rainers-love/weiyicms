@@ -1,0 +1,30 @@
+/* 后台密码复杂度实时提示条 */
+.pp-strength-box{
+	margin-top:6px;
+	max-width:250px;
+	display:none;
+}
+.pp-strength-bar{
+	height:6px;
+	background:#f0f0f0;
+	border-radius:3px;
+	overflow:hidden;
+	margin-bottom:4px;
+}
+.pp-strength-fill{
+	display:block;
+	height:100%;
+	width:0;
+	background:#389e0d;
+	border-radius:3px;
+	transition:width .25s, background .25s;
+}
+.pp-strength-text{
+	font-size:12px;
+	line-height:1.6;
+	color:#888;
+}
+.pp-strength-reject{
+	color:#cf1322;
+	font-weight:600;
+}

@@ -1,0 +1,72 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+{include="banner"}
+
+<main class="m-main m-section-space">
+  <div class="m-container">
+    <!-- Filter Bar -->
+    <div class="m-filter-container">
+      {zfc:screen molds="product" orderby="orders desc" as="s"}
+      <div class="m-filter-row">
+        <span class="m-filter-label">{$s['fieldname']}:</span>
+        <div class="m-filter-options">
+          <a href="{$s['url']}" class="m-filter-pill {if(!isset($filters[$s['field']]))}active{/if}">全部</a>
+          {foreach $s['list'] as $ss}
+          <a href="{$ss['url']}" class="m-filter-pill {if(isset($filters[$s['field']]) && strpos(','.$filters[$s['field']].',',','.$ss['key'].',')!==false)}active{/if}">{$ss['value']}</a>
+          {/foreach}
+        </div>
+      </div>
+      {/zfc:screen}
+    </div>
+
+    <!-- Product Grid -->
+    {if($lists)}
+    <div class="m-product-grid">
+      {foreach $lists as $v}
+      <div class="m-product-card">
+        <a href="{$v['url']}" class="m-product-thumb-wrap">
+          <img src="{$v['litpic']}" alt="{$v['title']}" class="m-product-thumb" loading="lazy" />
+          <div class="m-product-overlay">
+            <span class="m-btn m-btn-primary m-btn-sm">查看详情</span>
+          </div>
+        </a>
+        <div class="m-product-body">
+          <div class="m-product-meta-top">
+            <a href="{$classtypedata[$v['tid']]['url']}" class="m-product-category">{$classtypedata[$v['tid']]['classname']}</a>
+            <span class="m-product-price">￥{$v['price']}</span>
+          </div>
+          <h3 class="m-product-title">
+            <a href="{$v['url']}">{$v['title']}</a>
+          </h3>
+          <div class="m-product-meta-bottom">
+            <span class="m-meta-date">{fun date('Y-m-d', $v['addtime'])}</span>
+            <div class="m-card-actions">
+              <button type="button" class="m-icon-action-btn" onclick="collect({$v['tid']},{$v['id']})" title="收藏">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="{if(checkCollect($v['tid'],$v['id']))}currentColor{else}none{/if}"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+              </button>
+              <span class="m-meta-hits">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                {$v['hits']}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {/foreach}
+    </div>
+
+    {include="page"}
+
+    {else}
+    <div class="m-empty-card">
+      <div class="m-empty-icon">📦</div>
+      <h3 class="m-empty-title">未找到相关产品</h3>
+      <p class="m-empty-desc">您可以尝试切换筛选条件或清除过滤选项。</p>
+      <a href="{$type['url']}" class="m-btn m-btn-primary">重置筛选</a>
+    </div>
+    {/if}
+  </div>
+</main>
+
+{include="footer"}

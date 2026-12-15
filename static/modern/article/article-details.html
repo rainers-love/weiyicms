@@ -1,0 +1,175 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+{include="banner"}
+
+<main class="m-main m-section-space">
+  <div class="m-container">
+    <div class="m-grid-sidebar-layout">
+      <!-- Article Primary Content -->
+      <article class="m-article-main">
+        <header class="m-article-header">
+          <div class="m-article-header-meta">
+            <a href="{$type['url']}" class="m-category-badge">{$type['classname']}</a>
+            <span class="m-meta-date">{fun date('Y年m月d日 H:i', $zfc['addtime'])}</span>
+            <span class="m-meta-sep">·</span>
+            <span class="m-meta-hits" id="read-num">{$zfc['hits']} 次阅读</span>
+          </div>
+
+          <h1 class="m-article-headline">{$zfc['title']}</h1>
+
+          <div class="m-author-bar">
+            <div class="m-author-info-group">
+              <div class="m-author-avatar-wrap">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              </div>
+              <div>
+                <div class="m-author-name">
+                  {if(!$zfc['member_id'])}
+                  {fun adminInfo($zfc['userid'],'name')}
+                  {else}
+                  <a href="/user/active/uid/{$zfc['member_id']}">{fun memberInfo($zfc['member_id'],'username')}</a>
+                  {/if}
+                </div>
+                <div class="m-author-sub">发布于 {$type['classname']}</div>
+              </div>
+            </div>
+
+            <!-- Fast Actions -->
+            <div class="m-fast-actions">
+              <button type="button" class="m-action-pill {if(checkLikes($type['id'],$zfc['id']))}active{/if}" onclick="likes({$type['id']},{$zfc['id']})" title="点赞支持">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="{if(checkLikes($type['id'],$zfc['id']))}currentColor{else}none{/if}"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                <span>{$zfc['zan']}</span>
+              </button>
+              <button type="button" class="m-action-pill {if(checkCollect($type['id'],$zfc['id']))}active{/if}" onclick="collect({$type['id']},{$zfc['id']})" title="收藏文章">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="{if(checkCollect($type['id'],$zfc['id']))}currentColor{else}none{/if}"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                <span>收藏</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Featured Cover Image -->
+        {if($zfc['litpic'])}
+        <div class="m-article-cover-wrap">
+          <img src="{$zfc['litpic']}" alt="{$zfc['title']}" class="m-article-cover" />
+        </div>
+        {/if}
+
+        <!-- Rich Content Body -->
+        <div class="m-article-body-content">
+          {$zfc['body']}
+        </div>
+
+        <!-- Post Action Button Strip -->
+        <div class="m-post-action-bar">
+          <div class="m-post-action-center">
+            <button type="button" class="m-btn m-btn-lg m-btn-like {if(checkLikes($type['id'],$zfc['id']))}liked{/if}" onclick="likes({$type['id']},{$zfc['id']})">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="{if(checkLikes($type['id'],$zfc['id']))}currentColor{else}none{/if}"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              <span>点赞支持 ({$zfc['zan']})</span>
+            </button>
+            <button type="button" class="m-btn m-btn-lg m-btn-collect {if(checkCollect($type['id'],$zfc['id']))}collected{/if}" onclick="collect({$type['id']},{$zfc['id']})">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="{if(checkCollect($type['id'],$zfc['id']))}currentColor{else}none{/if}"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+              <span>{if(checkCollect($type['id'],$zfc['id']))}已收藏{else}加入收藏{/if}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Prev & Next Article Links -->
+        <div class="m-neighbor-nav">
+          {if($aprev)}
+          <a href="{$aprev['url']}" class="m-neighbor-link m-neighbor-prev">
+            <span class="m-neighbor-label">← 上一篇</span>
+            <span class="m-neighbor-title">{$aprev['title']}</span>
+          </a>
+          {else}
+          <div class="m-neighbor-link m-neighbor-disabled">
+            <span class="m-neighbor-label">← 上一篇</span>
+            <span class="m-neighbor-title">已经是第一篇了</span>
+          </div>
+          {/if}
+
+          {if($anext)}
+          <a href="{$anext['url']}" class="m-neighbor-link m-neighbor-next">
+            <span class="m-neighbor-label">下一篇 →</span>
+            <span class="m-neighbor-title">{$anext['title']}</span>
+          </a>
+          {else}
+          <div class="m-neighbor-link m-neighbor-disabled">
+            <span class="m-neighbor-label">下一篇 →</span>
+            <span class="m-neighbor-title">已经是最后一篇了</span>
+          </div>
+          {/if}
+        </div>
+
+        {include="comment"}
+      </article>
+
+      <!-- Sidebar -->
+      <aside class="m-sidebar">
+        <!-- Author Info Card (if member) -->
+        {if($zfc['member_id'])}
+        {php $user = memberInfo($zfc['member_id']); /}
+        <div class="m-widget m-author-card-widget">
+          <img src="{$user['litpic']}" alt="{$user['username']}" class="m-author-card-avatar" onerror="this.src='/static/cms/static/picture/user.png'" />
+          <h4 class="m-author-card-name">{$user['username']}</h4>
+          <p class="m-author-card-bio">{$user['signature']}</p>
+          <a href="/user/active/uid/{$user['id']}" class="m-btn m-btn-outline m-btn-sm m-btn-block">查看作者主页</a>
+        </div>
+        {/if}
+
+        <!-- Latest Posts Widget -->
+        <div class="m-widget m-latest-widget">
+          <h4 class="m-widget-title">最新发布</h4>
+          <div class="m-latest-list">
+            {zfc:loop table="article" notempty="litpic" orderby="addtime desc" isshow="1" limit="5" as="v"}
+            <div class="m-latest-item">
+              <a href="{$v['url']}" class="m-latest-thumb-wrap">
+                <img src="{$v['litpic']}" alt="{$v['title']}" class="m-latest-thumb" loading="lazy" />
+              </a>
+              <div class="m-latest-info">
+                <h5 class="m-latest-title">
+                  <a href="{$v['url']}">{$v['title']}</a>
+                </h5>
+                <div class="m-latest-meta">
+                  <span>{fun date('m-d', $v['addtime'])}</span>
+                  <span class="m-meta-sep">·</span>
+                  <span>{$v['hits']} 次阅读</span>
+                </div>
+              </div>
+            </div>
+            {/zfc:loop}
+          </div>
+        </div>
+
+        <!-- Tags Cloud -->
+        <div class="m-widget m-tags-widget">
+          <h4 class="m-widget-title">热门标签</h4>
+          <div class="m-tag-cloud">
+            {zfc:loop table="tags" isshow="1" orderby="num desc" limit="12" as="v"}
+            <a href="{$v['url']}" class="m-cloud-tag">{$v['keywords']}</a>
+            {/zfc:loop}
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    layui.use(['jquery'], function() {
+      var $ = layui.$;
+      $.get('/common/gohits?molds={$zfc['molds']}&id={$zfc['id']}', function(r) {
+        if (typeof r === 'string') {
+          try { r = JSON.parse(r); } catch(e) {}
+        }
+        if (r && r.code === 0 && document.getElementById('read-num')) {
+          $('#read-num').text(r.hits + ' 次阅读');
+        }
+      });
+    });
+  });
+</script>
+
+{include="footer"}

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	{include="style"}
+	<style>
+		.log-filter .layui-input-inline { margin-right: 8px; margin-bottom: 8px; }
+		.layui-card-header .tool-btns { float: right; }
+	</style>
+</head>
+<body>
+	<div class="x-nav">
+		<span class="layui-breadcrumb">
+			<a><cite>{fun JZLANG('首页')}</cite></a>
+			<a><cite>{fun JZLANG('系统管理')}</cite></a>
+			<a><cite>{fun JZLANG('登录日志')}</cite></a>
+		</span>
+		<a class="layui-btn layui-btn-small" style="line-height:1.6em;margin-top:3px;float:right" href="javascript:location.replace(location.href);" title="{fun JZLANG('刷新')}"><i class="iconfont" style="line-height:30px">&#xe6aa;</i></a>
+	</div>
+	<div class="x-body layui-anim layui-anim-up">
+		<div class="layui-card">
+			<div class="layui-card-header">
+				<span>{fun JZLANG('登录日志与防护监控')}</span>
+				<div class="tool-btns">
+					<button class="layui-btn layui-btn-xs layui-btn-warm" id="btn-unlock-all">
+						<i class="layui-icon">&#xe620;</i> {fun JZLANG('一键解除所有登录限制/锁定')}
+					</button>
+					<button class="layui-btn layui-btn-xs layui-btn-danger" id="btn-clear-log">
+						<i class="layui-icon">&#xe640;</i> {fun JZLANG('清空登录日志')}
+					</button>
+				</div>
+			</div>
+			<div class="layui-card-body">
+				<form class="layui-form log-filter" onsubmit="return false;">
+					<div class="layui-input-inline" style="width: 160px;">
+						<input type="text" id="so-username" placeholder="{fun JZLANG('登录用户名')}" autocomplete="off" class="layui-input">
+					</div>
+					<div class="layui-input-inline" style="width: 160px;">
+						<input type="text" id="so-ip" placeholder="{fun JZLANG('客户端 IP')}" autocomplete="off" class="layui-input">
+					</div>
+					<div class="layui-input-inline" style="width: 130px;">
+						<select id="so-status">
+							<option value="">{fun JZLANG('全部状态')}</option>
+							<option value="1">{fun JZLANG('成功')}</option>
+							<option value="0">{fun JZLANG('失败')}</option>
+						</select>
+					</div>
+					<div class="layui-input-inline">
+						<button class="layui-btn" id="btn-search"><i class="layui-icon">&#xe615;</i> {fun JZLANG('搜索')}</button>
+						<button class="layui-btn layui-btn-primary" id="btn-reset">{fun JZLANG('重置')}</button>
+					</div>
+				</form>
+				<table class="layui-hide" id="logtable" lay-filter="logtable"></table>
+			</div>
+		</div>
+	</div>
+
+	<script>
+	layui.use(['table', 'form', 'layer'], function(){
+		var $ = layui.jquery, form = layui.form, table = layui.table, layer = layui.layer;
+
+		var logTable = table.render({
+			elem: '#logtable',
+			url: '?ajax=1',
+			toolbar: false,
+			size: 'md',
+			page: {
+				layout: ['limit', 'count', 'prev', 'page', 'next', 'skip'],
+				limit: 15,
+				limits: [10, 15, 30, 50, 100],
+				first: '{fun JZLANG('首页')}',
+				last: '{fun JZLANG('尾页')}'
+			},
+			cols: [[
+				{ field: 'id', title: 'ID', width: 80, sort: true, fixed: 'left', align: 'center' },
+				{ field: 'username', title: '{fun JZLANG('登录账号')}', width: 140 },
+				{ field: 'ip', title: 'IP 地址', width: 140 },
+				{ field: 'statusText', title: '{fun JZLANG('结果')}', width: 90, align: 'center' },
+				{ field: 'detail', title: '{fun JZLANG('详情 / 说明')}', minWidth: 200 },
+				{ field: 'm', title: '{fun JZLANG('模块')}', width: 110, align: 'center' },
+				{ field: 'a', title: '{fun JZLANG('操作')}', width: 120, align: 'center' },
+				{ field: 't', title: '{fun JZLANG('操作时间')}', width: 180, sort: true, align: 'center' }
+			]],
+			parseData: function(res){
+				return {
+					code: res.code,
+					msg: res.msg,
+					count: res.count,
+					data: res.data
+				};
+			}
+		});
+
+		// 搜索
+		$('#btn-search').on('click', function(){
+			table.reload('logtable', {
+				page: { curr: 1 },
+				where: {
+					username: $.trim($('#so-username').val()),
+					ip: $.trim($('#so-ip').val()),
+					status: $('#so-status').val()
+				}
+			});
+		});
+
+		// 重置
+		$('#btn-reset').on('click', function(){
+			$('#so-username').val('');
+			$('#so-ip').val('');
+			$('#so-status').val('');
+			form.render('select');
+			table.reload('logtable', {
+				page: { curr: 1 },
+				where: { username: '', ip: '', status: '' }
+			});
+		});
+
+		// 一键解除所有登录限制
+		$('#btn-unlock-all').on('click', function(){
+			layer.confirm('{fun JZLANG('确定要解除所有因连续输错密码而被临时锁定的账号和 IP 吗？')}', { icon: 3, title: '{fun JZLANG('解除锁定')}' }, function(index){
+				layer.close(index);
+				var loadIdx = layer.load(2);
+				$.post('?ajax=1', { action_type: 'unlock' }, function(res){
+					layer.close(loadIdx);
+					if (res && (res.code === 0 || res.status === 1)) {
+						layer.msg(res.msg || '{fun JZLANG('解除成功！')}', { icon: 1, time: 1500 });
+					} else {
+						layer.msg((res && res.msg) || '{fun JZLANG('解除失败')}', { icon: 2 });
+					}
+				}, 'json').fail(function(){
+					layer.close(loadIdx);
+					layer.msg('{fun JZLANG('网络异常')}', { icon: 2 });
+				});
+			});
+		});
+
+		// 清空登录日志
+		$('#btn-clear-log').on('click', function(){
+			layer.confirm('{fun JZLANG('确定要清空全部登录日志吗？此操作不可逆！')}', { icon: 2, title: '{fun JZLANG('清空警告')}' }, function(index){
+				layer.close(index);
+				var loadIdx = layer.load(2);
+				$.post('?ajax=1', { action_type: 'clear' }, function(res){
+					layer.close(loadIdx);
+					if (res && (res.code === 0 || res.status === 1)) {
+						layer.msg(res.msg || '{fun JZLANG('清空成功！')}', { icon: 1, time: 1500 });
+						table.reload('logtable', { page: { curr: 1 } });
+					} else {
+						layer.msg((res && res.msg) || '{fun JZLANG('清空失败')}', { icon: 2 });
+					}
+				}, 'json').fail(function(){
+					layer.close(loadIdx);
+					layer.msg('{fun JZLANG('网络异常')}', { icon: 2 });
+				});
+			});
+		});
+	});
+	</script>
+</body>
+</html>

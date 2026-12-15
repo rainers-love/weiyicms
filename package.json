@@ -1,0 +1,33 @@
+{
+  "name": "weiyicms",
+  "version": "2.0.0",
+  "description": "唯一CMS (WeiyiCMS) - 基于 Node.js + MySQL 的开源企业级内容管理系统（含 AI 建站助手、GEO 生成式引擎优化、字段级操作审计）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "init-db": "node scripts/init-db.js",
+    "test": "node scripts/verify-all.js",
+    "release:patch": "node scripts/release.js patch",
+    "release:minor": "node scripts/release.js minor",
+    "release:major": "node scripts/release.js major",
+    "version:show": "node -e \"console.log(require('./package.json').version)\""
+  },
+  "keywords": [
+    "weiyicms",
+    "cms",
+    "nodejs",
+    "express",
+    "mysql",
+    "geo",
+    "ai-agent"
+  ],
+  "author": "WeiyiCMS Team",
+  "license": "MIT",
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.12.0"
+  }
+}

@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  weiyicms-mysql:
+    image: mysql:8.0
+    container_name: weiyicms-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_123
+      MYSQL_DATABASE: weiyicms
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/weiyicms_latest.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+
+  weiyicms-app:
+    build: .
+    container_name: weiyicms-app
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - weiyicms-mysql
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    volumes:
+      - ./static/upload:/app/static/upload
+
+volumes:
+  mysql_data:

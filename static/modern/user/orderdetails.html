@@ -1,0 +1,165 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+
+<main class="m-main m-section-space">
+  <div class="m-container">
+    <div class="m-user-layout">
+      {include="user/nav"}
+
+      <div class="m-user-main">
+        <div class="m-user-panel-card">
+          <!-- Order Details Header -->
+          <div class="m-panel-header">
+            <div class="m-panel-title-wrap">
+              <a href="/user/orders" class="m-back-link">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                <span>返回订单列表</span>
+              </a>
+              <h3 class="m-panel-title" style="margin-left:12px;">订单详情</h3>
+            </div>
+            <div class="m-detail-status">
+              {if($order['ispay']==1)}
+              <span class="m-status-badge status-success">● 已支付完成</span>
+              {else}
+              <span class="m-status-badge status-warning">● 待支付</span>
+              {/if}
+            </div>
+          </div>
+
+          <div class="m-panel-body">
+            <!-- Order Timeline -->
+            <div class="m-order-timeline-card">
+              <div class="m-timeline-step {if($order['addtime'])}active{/if}">
+                <div class="m-timeline-circle">1</div>
+                <div class="m-timeline-label">提交订单</div>
+                <div class="m-timeline-time">{fun date('Y-m-d H:i', $order['addtime'])}</div>
+              </div>
+              <div class="m-timeline-line {if($order['ispay']==1)}active{/if}"></div>
+              <div class="m-timeline-step {if($order['ispay']==1)}active{/if}">
+                <div class="m-timeline-circle">2</div>
+                <div class="m-timeline-label">买家支付</div>
+                <div class="m-timeline-time">{if($order['paytime'])}{fun date('Y-m-d H:i', $order['paytime'])}{else}待付款{/if}</div>
+              </div>
+              <div class="m-timeline-line {if($order['send_time'])}active{/if}"></div>
+              <div class="m-timeline-step {if($order['send_time'])}active{/if}">
+                <div class="m-timeline-circle">3</div>
+                <div class="m-timeline-label">发货交付</div>
+                <div class="m-timeline-time">{if($order['send_time'])}{fun date('Y-m-d H:i', $order['send_time'])}{else}备货处理中{/if}</div>
+              </div>
+              <div class="m-timeline-line {if($order['isshow']==2 && $order['ispay']==1)}active{/if}"></div>
+              <div class="m-timeline-step {if($order['isshow']==2 && $order['ispay']==1)}active{/if}">
+                <div class="m-timeline-circle">4</div>
+                <div class="m-timeline-label">交易完成</div>
+                <div class="m-timeline-time">{if($order['ispay']==1)}已完成{else}进行中{/if}</div>
+              </div>
+            </div>
+
+            <!-- Order Info & Recipient Grid -->
+            <div class="m-order-info-grid">
+              <div class="m-order-info-block">
+                <h4 class="m-info-block-title">
+                  <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                  <span>订单基本信息</span>
+                </h4>
+                <ul class="m-info-list">
+                  <li><span class="m-k">订单编号:</span> <span class="m-v m-mono">{$order['orderno']}</span></li>
+                  <li><span class="m-k">下单时间:</span> <span class="m-v">{fun date('Y-m-d H:i:s', $order['addtime'])}</span></li>
+                  <li><span class="m-k">支付状态:</span> <span class="m-v">{if($order['ispay']==1)}<strong class="text-cyan">已付款</strong>{else}<strong class="text-amber">未支付</strong>{/if}</span></li>
+                  <li><span class="m-k">支付方式:</span> <span class="m-v">{if($order['paytype'])}{$order['paytype']}{else}尚未选择{/if}</span></li>
+                  {if($order['paytime'])}
+                  <li><span class="m-k">支付时间:</span> <span class="m-v">{fun date('Y-m-d H:i:s', $order['paytime'])}</span></li>
+                  {/if}
+                </ul>
+              </div>
+
+              <div class="m-order-info-block">
+                <h4 class="m-info-block-title">
+                  <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  <span>收件及交付信息</span>
+                </h4>
+                <ul class="m-info-list">
+                  <li><span class="m-k">收件人姓名:</span> <span class="m-v">{if($order['receive_username'])}{$order['receive_username']}{else}{$member['username']}{/if}</span></li>
+                  <li><span class="m-k">联系电话:</span> <span class="m-v">{if($order['receive_tel'])}{$order['receive_tel']}{else}{$member['tel']}{/if}</span></li>
+                  <li><span class="m-k">电子邮箱:</span> <span class="m-v">{if($order['receive_email'])}{$order['receive_email']}{else}{$member['email']}{/if}</span></li>
+                  <li><span class="m-k">收货地址:</span> <span class="m-v">{if($order['receive_address'])}{$order['receive_address']}{else}线上电子交付 / 免填物流{/if}</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Products Table -->
+            <div class="m-order-table-card">
+              <h4 class="m-info-block-title" style="margin-bottom:16px;">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                <span>商品明细清单</span>
+              </h4>
+              <table class="m-user-table">
+                <thead>
+                  <tr>
+                    <th>商品</th>
+                    <th>单价</th>
+                    <th>数量</th>
+                    <th>小计</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {if(isset($order['items']) && count($order['items']) > 0)}
+                  {foreach $order['items'] as $item}
+                  <tr>
+                    <td>
+                      <div class="m-table-goods-item">
+                        <img src="{$item['litpic']}" alt="{$item['title']}" class="m-table-goods-thumb" onerror="this.src='/static/cms/nopic.jpg';" />
+                        <div>
+                          <a href="{$item['url']}" class="m-table-goods-name" target="_blank">{$item['title']}</a>
+                          <span class="m-table-goods-id text-muted">ID: #{$item['id']}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>￥{$item['price']}</td>
+                    <td>× {$item['num']}</td>
+                    <td><strong class="m-price-text">￥{$item['total']}</strong></td>
+                  </tr>
+                  {/foreach}
+                  {else}
+                  <tr>
+                    <td colspan="4">{$order['Showname']}</td>
+                  </tr>
+                  {/if}
+                </tbody>
+              </table>
+
+              <!-- Order Summary Cost -->
+              <div class="m-order-cost-summary">
+                <div class="m-cost-row">
+                  <span class="m-cost-k">商品总额:</span>
+                  <span class="m-cost-v">￥{fun number_format($order['price'], 2)}</span>
+                </div>
+                <div class="m-cost-row">
+                  <span class="m-cost-k">运费:</span>
+                  <span class="m-cost-v">￥{if(isset($order['yunfei']))}{fun number_format($order['yunfei'], 2)}{else}0.00{/if}</span>
+                </div>
+                <div class="m-cost-row m-cost-total">
+                  <span class="m-cost-k">实付金额:</span>
+                  <span class="m-cost-v m-highlight">￥{fun number_format($order['price'], 2)}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions Bar -->
+            {if($order['ispay']==0)}
+            <div class="m-order-bottom-action-bar">
+              <span class="m-action-notice">订单尚未支付，请尽快付款以便系统为您处理交付。</span>
+              <a href="/order/pay?orderno={$order['orderno']}" class="m-btn m-btn-primary m-btn-lg">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+                <span>立即前往收银台支付</span>
+              </a>
+            </div>
+            {/if}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+{include="footer"}

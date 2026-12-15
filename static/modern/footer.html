@@ -1,0 +1,580 @@
+<!-- Modern Footer Start -->
+<footer class="m-footer">
+  <div class="m-container">
+    <div class="m-footer-grid">
+      <!-- Brand & Mission Column -->
+      <div class="m-footer-col m-footer-brand-col">
+        <a href="/" class="m-brand m-footer-brand">
+          {if(isset($webconf['web_logo']) && $webconf['web_logo'])}
+          <img src="{$webconf['web_logo']}" alt="{$webconf['web_name']}" class="m-brand-logo" />
+          {else}
+          <span class="m-brand-text">{zfc:config name="web_name"}</span>
+          {/if}
+        </a>
+        <p class="m-footer-desc">
+          {$webconf['web_desc']}
+        </p>
+        <div class="m-footer-badges">
+          <span class="m-badge-pill">纯净 Node.js 架构</span>
+          <span class="m-badge-pill">zfc 极速标签引擎</span>
+          <span class="m-badge-pill">企业级高可用</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Navigation Columns -->
+      {foreach $classtypedata as $v}
+      {if($v['pid']==0 && $v['isshow']==1 && $v['haschild'])}
+      <div class="m-footer-col m-footer-nav-col">
+        <h4 class="m-footer-title">{$v['classname']}</h4>
+        <ul class="m-footer-links">
+          {foreach $v['children']['list'] as $vv}
+          <li><a href="{$vv['url']}" class="m-footer-link">{$vv['classname']}</a></li>
+          {/foreach}
+        </ul>
+      </div>
+      {/if}
+      {/foreach}
+
+      <!-- Contact & Service Column -->
+      <div class="m-footer-col m-footer-contact-col">
+        <h4 class="m-footer-title">服务支持</h4>
+        <ul class="m-footer-contact-list">
+          {if(isset($webconf['web_tel']) && $webconf['web_tel'])}
+          <li>
+            <span class="m-contact-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            </span>
+            <span>服务热线：{$webconf['web_tel']}</span>
+          </li>
+          {/if}
+          {if(isset($webconf['web_email']) && $webconf['web_email'])}
+          <li>
+            <span class="m-contact-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            </span>
+            <span>咨询邮箱：{$webconf['web_email']}</span>
+          </li>
+          {/if}
+          <li>
+            <span class="m-contact-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </span>
+            <span>服务时间：周一至周五 09:00 - 18:00</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Friendly Links Bar -->
+    <div class="m-footer-links-bar">
+      <div class="m-footer-links-label">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+        <span>友情链接：</span>
+      </div>
+      <div class="m-footer-links-list">
+        {zfc:loop table="links" isshow="1" as="v"}
+        <a href="{$v['url']}" target="_blank" rel="noopener noreferrer" class="m-footer-friend-link">{$v['title']}</a>
+        {/zfc:loop}
+      </div>
+    </div>
+
+    <!-- Footer Bottom Strip -->
+    <div class="m-footer-bottom">
+      <div class="m-copyright">
+        © {fun date('Y')} <span>{zfc:config name="web_name"}</span>. 保留所有权利.
+      </div>
+      <div class="m-footer-meta">
+        {if(isset($webconf['web_beian']) && $webconf['web_beian'])}
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="m-footer-beian">
+          {$webconf['web_beian']}
+        </a>
+        {/if}
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- Modern Footer End -->
+
+<!-- Scroll To Top Button -->
+<button type="button" class="m-scroll-top" id="mScrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回顶部">
+  <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+</button>
+
+<!-- Global Search Modal -->
+<div class="m-modal-backdrop" id="mSearchModal">
+  <div class="m-modal-dialog m-search-dialog">
+    <div class="m-search-header">
+      <form action="/search" method="GET" class="m-search-form">
+        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" name="word" class="m-search-input" placeholder="输入搜索关键词..." autofocus autocomplete="off" />
+        <button type="submit" class="m-btn m-btn-primary m-btn-sm">搜索</button>
+      </form>
+      <button type="button" class="m-modal-close" onclick="closeModal('mSearchModal')">✕</button>
+    </div>
+    <div class="m-search-quick">
+      <span class="m-search-label">快速检索:</span>
+      <a href="/search?word=系统" class="m-quick-tag">系统</a>
+      <a href="/search?word=模板" class="m-quick-tag">模板</a>
+      <a href="/search?word=教程" class="m-quick-tag">教程</a>
+      <a href="/search?word=Node.js" class="m-quick-tag">Node.js</a>
+    </div>
+  </div>
+</div>
+
+<!-- Modern Auth Modal (Login & Register Tabs) -->
+<div class="m-modal-backdrop" id="mAuthModal">
+  <div class="m-modal-dialog m-auth-dialog">
+    <div class="m-modal-header">
+      <div class="m-auth-tabs">
+        <button type="button" class="m-auth-tab active" id="mTabLogin" onclick="switchAuthTab('login')">用户登录</button>
+        <button type="button" class="m-auth-tab" id="mTabRegister" onclick="switchAuthTab('register')">免费注册</button>
+      </div>
+      <button type="button" class="m-modal-close" onclick="closeModal('mAuthModal')">✕</button>
+    </div>
+    <div class="m-modal-body">
+      <!-- Login Pane -->
+      <div class="m-auth-pane active" id="mPaneLogin">
+        <div class="m-form-group">
+          <label class="m-label">登录账户</label>
+          <div class="m-input-wrap">
+            <input type="text" class="m-input" id="m-user" placeholder="请输入手机号 / 邮箱 / 昵称" />
+          </div>
+        </div>
+        <div class="m-form-group">
+          <label class="m-label">登录密码</label>
+          <div class="m-input-wrap">
+            <input type="password" class="m-input" id="m-pass" placeholder="请输入登录密码" />
+          </div>
+        </div>
+        {if(!$webconf['closehomevercode'])}
+        <div class="m-form-group">
+          <label class="m-label">图形验证码</label>
+          <div class="m-vercode-wrap">
+            <input type="text" class="m-input" id="m-yzm" placeholder="验证码" maxlength="6" />
+            <img id="login-yzm" class="m-vercode-img" src="/common/vercode?name=login_vercode" onclick="this.src=this.src.split('?')[0]+'?name=login_vercode&'+Math.random()" title="点击换一张" alt="验证码" />
+          </div>
+        </div>
+        {/if}
+        <div class="m-auth-actions">
+          <a href="/user/forget" class="m-link-dim">忘记密码？</a>
+        </div>
+        <button type="button" onclick="mlogin()" class="m-btn m-btn-primary m-btn-block m-btn-lg">立即登录</button>
+      </div>
+
+      <!-- Register Pane -->
+      <div class="m-auth-pane" id="mPaneRegister">
+        <div class="m-form-group">
+          <label class="m-label"><span class="m-required">*</span> 手机号码</label>
+          <input type="tel" class="m-input" id="r-tel" placeholder="请输入手机号" />
+        </div>
+        <div class="m-form-group">
+          <label class="m-label"><span class="m-required">*</span> 登录密码</label>
+          <input type="password" class="m-input" id="r-pass" placeholder="设置 6 位以上密码" />
+        </div>
+        <div class="m-form-group">
+          <label class="m-label"><span class="m-required">*</span> 确认密码</label>
+          <input type="password" class="m-input" id="r-repass" placeholder="重复输入密码" />
+        </div>
+        {if(!$webconf['closehomevercode'])}
+        <div class="m-form-group">
+          <label class="m-label"><span class="m-required">*</span> 验证码</label>
+          <div class="m-vercode-wrap">
+            <input type="text" class="m-input" id="r-yzm" placeholder="验证码" maxlength="6" />
+            <img id="register-yzm" class="m-vercode-img" src="/common/vercode?name=reg_vercode" onclick="this.src=this.src.split('?')[0]+'?name=reg_vercode&'+Math.random()" title="点击换一张" alt="验证码" />
+          </div>
+        </div>
+        {/if}
+        <button type="button" onclick="mregister()" class="m-btn m-btn-primary m-btn-block m-btn-lg">立即注册</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Core Scripts -->
+<script src="{$common}layui/layui.js"></script>
+<script src="/static/common/md5.js" charset="utf-8"></script>
+<script>
+if (typeof layui !== 'undefined') {
+  layui.use(['layer', 'jquery'], function() {
+    window.$ = layui.$;
+    window.jQuery = layui.$;
+  });
+}
+// Mobile Drawer & UI State Helpers
+function toggleMobileDrawer(open) {
+  var drawer = document.getElementById('mDrawer');
+  var overlay = document.getElementById('mDrawerOverlay');
+  if (!drawer || !overlay) return;
+  if (open) {
+    drawer.classList.add('open');
+    overlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  } else {
+    drawer.classList.remove('open');
+    overlay.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+
+// Modal Helpers
+function openModal(id) {
+  var modal = document.getElementById(id);
+  if (modal) {
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeModal(id) {
+  var modal = document.getElementById(id);
+  if (modal) {
+    modal.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+
+function openSearchModal() {
+  openModal('mSearchModal');
+  setTimeout(function() {
+    var inp = document.querySelector('#mSearchModal input[name="word"]');
+    if (inp) inp.focus();
+  }, 100);
+}
+
+function openAuthModal(tab) {
+  openModal('mAuthModal');
+  switchAuthTab(tab || 'login');
+}
+
+function switchAuthTab(tab) {
+  var tabLog = document.getElementById('mTabLogin');
+  var tabReg = document.getElementById('mTabRegister');
+  var paneLog = document.getElementById('mPaneLogin');
+  var paneReg = document.getElementById('mPaneRegister');
+  if (!tabLog || !tabReg || !paneLog || !paneReg) return;
+  if (tab === 'register') {
+    tabLog.classList.remove('active');
+    tabReg.classList.add('active');
+    paneLog.classList.remove('active');
+    paneReg.classList.add('active');
+  } else {
+    tabReg.classList.remove('active');
+    tabLog.classList.add('active');
+    paneReg.classList.remove('active');
+    paneLog.classList.add('active');
+  }
+}
+
+// Close modal on backdrop click
+document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('m-modal-backdrop')) {
+    e.target.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+});
+
+// Scroll Event Handler (Sticky header & Back to Top)
+window.addEventListener('scroll', function() {
+  var header = document.getElementById('mHeader');
+  var navbar = document.getElementById('mNavbar');
+  var scrollTopBtn = document.getElementById('mScrollTop');
+  var scrollY = window.pageYOffset || document.documentElement.scrollTop;
+  
+  if (header) {
+    if (scrollY > 30) header.classList.add('scrolled');
+    else header.classList.remove('scrolled');
+  }
+  if (navbar) {
+    if (scrollY > 60) navbar.classList.add('sticky');
+    else navbar.classList.remove('sticky');
+  }
+  if (scrollTopBtn) {
+    if (scrollY > 300) scrollTopBtn.classList.add('show');
+    else scrollTopBtn.classList.remove('show');
+  }
+});
+
+// FAQ Accordion Toggle
+function toggleFaq(btn) {
+  var item = btn.closest('.m-faq-item');
+  if (!item) return;
+  item.classList.toggle('active');
+}
+
+// Likes Action
+function likes(tid, id) {
+  layui.use(['layer'], function() {
+    var layer = layui.layer;
+    var $ = layui.$;
+    $.ajax({
+      url: "/user/likesAction",
+      dataType: "json",
+      type: "POST",
+      data: { tid: tid, id: id, ajax: 1 },
+      success: function(r) {
+        if (r.code === 0) {
+          layer.msg(r.msg, { icon: 6, time: 1500 }, function() {
+            location.reload();
+          });
+        } else {
+          layer.msg(r.msg, { icon: 5, time: 2000 });
+        }
+      },
+      error: function() {
+        layer.msg('网络异常，请重试', { icon: 5, time: 2000 });
+      }
+    });
+  });
+}
+
+// Collect Action
+function collect(tid, id) {
+  layui.use(['layer'], function() {
+    var layer = layui.layer;
+    var $ = layui.$;
+    $.ajax({
+      url: "/user/collectAction",
+      dataType: "json",
+      type: "POST",
+      data: { tid: tid, id: id, ajax: 1 },
+      success: function(r) {
+        if (r.code === 0) {
+          layer.msg(r.msg, { icon: 6, time: 1500 }, function() {
+            location.reload();
+          });
+        } else {
+          layer.msg(r.msg, { icon: 5, time: 2000 });
+        }
+      },
+      error: function() {
+        layer.msg('网络异常，请重试', { icon: 5, time: 2000 });
+      }
+    });
+  });
+}
+
+// Modal Login
+function mlogin() {
+  layui.use(['layer'], function() {
+    var layer = layui.layer;
+    var $ = layui.$;
+    var user = $("#m-user").val();
+    var pass = $("#m-pass").val();
+    
+    if (!user) {
+      layer.msg('请输入登录账户！', { icon: 5, anim: 6 });
+      return false;
+    }
+    if (!pass) {
+      layer.msg('请输入登录密码！', { icon: 5, anim: 6 });
+      return false;
+    }
+    {if(!$webconf['closehomevercode'])}
+    var yzm = $("#m-yzm").val();
+    if (!yzm) {
+      layer.msg('请输入验证码！', { icon: 5, anim: 6 });
+      return false;
+    }
+    {else}
+    var yzm = '';
+    {/if}
+
+    pass = hex_md5(pass);
+    $.post('/login/index', { tel: user, password: pass, vercode: yzm, ajax: 1 }, function(res) {
+      if (typeof res === 'string') {
+        try { res = JSON.parse(res); } catch(e) {}
+      }
+      if (res.code === 0) {
+        layer.msg('登录成功！', { icon: 6, time: 1500 }, function() {
+          location.reload();
+        });
+      } else {
+        layer.msg(res.msg, { icon: 5, time: 2000 });
+        var el = document.getElementById('login-yzm');
+        if (el) el.src = '/common/vercode?name=login_vercode&' + Math.random();
+      }
+    }, 'json');
+    return false;
+  });
+}
+
+// Modal Register
+function mregister() {
+  layui.use(['layer'], function() {
+    var layer = layui.layer;
+    var $ = layui.$;
+    var tel = $("#r-tel").val();
+    var pass = $("#r-pass").val();
+    var repass = $("#r-repass").val();
+    
+    if (!tel) {
+      layer.msg('手机号不能为空！', { icon: 5, anim: 6 });
+      return false;
+    }
+    if (!pass) {
+      layer.msg('登录密码不能为空！', { icon: 5, anim: 6 });
+      return false;
+    }
+    if (pass !== repass) {
+      layer.msg('两次输入的密码不一致！', { icon: 5, anim: 6 });
+      return false;
+    }
+    {if(!$webconf['closehomevercode'])}
+    var yzm = $("#r-yzm").val();
+    if (!yzm) {
+      layer.msg('请输入验证码！', { icon: 5, anim: 6 });
+      return false;
+    }
+    {else}
+    var yzm = '';
+    {/if}
+
+    $.post('/login/register', { tel: tel, repassword: repass, password: pass, vercode: yzm, ajax: 1, autologin: 1 }, function(res) {
+      if (typeof res === 'string') {
+        try { res = JSON.parse(res); } catch(e) {}
+      }
+      if (res.code === 0) {
+        layer.msg(res.msg, { icon: 6, time: 1500 }, function() {
+          window.location.href = res.url || '/user/index';
+        });
+      } else {
+        layer.msg(res.msg, { icon: 5, time: 2000 });
+        var el = document.getElementById('register-yzm');
+        if (el) el.src = '/common/vercode?name=reg_vercode&' + Math.random();
+      }
+    }, 'json');
+    return false;
+  });
+}
+
+// Comment Subsystem
+var curCommentPage = 1;
+var maxCommentPage = 1;
+
+function loadCommentList(page) {
+  var aidEl = document.getElementById('aid');
+  var tidEl = document.getElementById('tid');
+  var listEl = document.getElementById('jz_comment_list');
+  var numEl = document.getElementById('jz_comment_num');
+  if (!listEl || !aidEl) return;
+  var aid = aidEl.value;
+  var tid = tidEl ? tidEl.value : 0;
+  page = page || 1;
+
+  layui.use(['layer'], function() {
+    var $ = layui.$;
+    $.ajax({
+      url: '/comment/getlist',
+      type: 'GET',
+      data: { aid: aid, tid: tid, page: page, limit: 10 },
+      dataType: 'json',
+      success: function(res) {
+        if (res.code === 0) {
+          curCommentPage = res.page || page;
+          maxCommentPage = res.allpage || 1;
+          if (numEl) numEl.innerText = res.sum || 0;
+          if (!res.data || res.data.length === 0) {
+            listEl.innerHTML = '<li class="m-comment-empty">暂无评论与互动，快来抢占沙发吧！</li>';
+            return;
+          }
+          var html = '';
+          for (var i = 0; i < res.data.length; i++) {
+            var item = res.data[i];
+            html += '<li class="m-comment-item">';
+            html += '  <img src="' + (item.litpic || '/static/modern/images/default-avatar.svg') + '" alt="' + item.username + '" class="m-comment-avatar" />';
+            html += '  <div class="m-comment-main">';
+            html += '    <div class="m-comment-meta">';
+            html += '      <span class="m-comment-user">' + item.username + '</span>';
+            html += '      <span class="m-comment-time">' + (item.format_time || '') + '</span>';
+            html += '    </div>';
+            html += '    <div class="m-comment-content">' + item.body + '</div>';
+            if (item.reply) {
+              html += '    <div class="m-comment-item" style="margin-top:10px;background:#f1f5f9;">';
+              html += '      <div class="m-comment-main">';
+              html += '        <div class="m-comment-meta"><span class="m-comment-user" style="color:var(--m-primary)">管理员回复：</span></div>';
+              html += '        <div class="m-comment-content">' + item.reply + '</div>';
+              html += '      </div>';
+              html += '    </div>';
+            }
+            html += '    <div class="m-comment-reply-bar">';
+            html += '      <button type="button" class="m-comment-reply-btn" onclick="reply(' + item.id + ',\'' + item.username + '\',' + item.id + ')">回复</button>';
+            html += '    </div>';
+            html += '  </div>';
+            html += '</li>';
+          }
+          listEl.innerHTML = html;
+        }
+      }
+    });
+  });
+}
+
+function prevmessagelist() {
+  if (curCommentPage <= 1) {
+    if (typeof layui !== 'undefined') layui.layer.msg('已经是第一页了');
+    return;
+  }
+  loadCommentList(curCommentPage - 1);
+}
+
+function nextmessagelist() {
+  if (curCommentPage >= maxCommentPage) {
+    if (typeof layui !== 'undefined') layui.layer.msg('已经是最后一页了');
+    return;
+  }
+  loadCommentList(curCommentPage + 1);
+}
+
+function reply(pid, username, zid) {
+  var elZid = document.getElementById('zid');
+  var elPid = document.getElementById('pid');
+  var elContent = document.getElementById('content');
+  if (elZid) elZid.value = zid || 0;
+  if (elPid) elPid.value = pid || 0;
+  if (elContent) {
+    elContent.value = '[@' + username + '] ';
+    elContent.focus();
+    elContent.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function sendmsg() {
+  layui.use(['layer'], function() {
+    var layer = layui.layer;
+    var $ = layui.$;
+    var star = $("#star").val() || 5;
+    var tid = $("#tid").val();
+    var aid = $("#aid").val();
+    var zid = $("#zid").val() || 0;
+    var pid = $("#pid").val() || 0;
+    var content = $("#content").val();
+    if (!content || !content.trim()) {
+      layer.msg('评论内容不能为空！', { icon: 5, anim: 6 });
+      return false;
+    }
+    $.post('/comment/index', { star: star, tid: tid, aid: aid, zid: zid, pid: pid, body: content, ajax: 1, go: 1 }, function(res) {
+      if (typeof res === 'string') {
+        try { res = JSON.parse(res); } catch(e) {}
+      }
+      if (res.code === 0) {
+        layer.msg(res.msg || '评论发表成功！', { icon: 6, time: 1500 }, function() {
+          $("#content").val('');
+          loadCommentList(1);
+        });
+      } else {
+        layer.msg(res.msg || '提交失败', { icon: 5, time: 2000 });
+      }
+    }, 'json');
+    return false;
+  });
+}
+
+// Auto load comments if on page with comments
+document.addEventListener('DOMContentLoaded', function() {
+  if (document.getElementById('jz_comment_list')) {
+    loadCommentList(1);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+{include="banner"}
+
+<main class="m-main m-section-space">
+  <div class="m-container">
+    <div class="m-search-page-header">
+      <h2 class="m-search-result-title">
+        搜索关键词: <span class="m-search-keyword">"{$word}"</span>
+      </h2>
+    </div>
+
+    {if($lists)}
+    <div class="m-article-stream-list">
+      {foreach $lists as $v}
+      <article class="m-stream-card">
+        {if($v['litpic'])}
+        <a href="{$v['url']}" class="m-stream-thumb-wrap">
+          <img src="{$v['litpic']}" alt="{$v['title']}" class="m-stream-thumb" loading="lazy" />
+        </a>
+        {/if}
+        <div class="m-stream-body">
+          <div class="m-stream-meta-top">
+            <span class="m-category-badge">{if(isset($classtypedata[$v['tid']]))}{$classtypedata[$v['tid']]['classname']}{else}站内内容{/if}</span>
+            <span class="m-stream-date">{fun date('Y-m-d', $v['addtime'])}</span>
+          </div>
+
+          <h3 class="m-stream-title">
+            <a href="{$v['url']}">{$v['title']}</a>
+          </h3>
+
+          <p class="m-stream-desc">
+            {fun newstr($v['description'], 120)}
+          </p>
+
+          <div class="m-stream-meta-bottom">
+            <a href="{$v['url']}" class="m-stream-read-btn">
+              <span>查看详情</span>
+              <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+      {/foreach}
+    </div>
+
+    {include="page"}
+
+    {else}
+    <div class="m-empty-card">
+      <div class="m-empty-icon">🔍</div>
+      <h3 class="m-empty-title">未搜索到与 "{if(isset($word))}{$word}{/if}" 相关的内容</h3>
+      <p class="m-empty-desc">建议更换关键词或减少关键词字数重新检索。</p>
+      <a href="/" class="m-btn m-btn-primary">返回首页</a>
+    </div>
+    {/if}
+  </div>
+</main>
+
+{include="footer"}

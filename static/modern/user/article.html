@@ -1,0 +1,66 @@
+{include="top"}
+{include="header"}
+{include="nav"}
+
+<main class="m-main m-section-space">
+  <div class="m-container">
+    <div class="m-user-layout">
+      {include="user/nav"}
+
+      <div class="m-user-main">
+        <div class="m-user-panel-card">
+          <div class="m-panel-header">
+            <h3 class="m-panel-title">我的投稿与发布</h3>
+            <a href="/user/release" class="m-btn m-btn-primary m-btn-sm">+ 投稿新文章</a>
+          </div>
+
+          <div class="m-panel-body">
+            {if(isset($lists) && count($lists) > 0)}
+            <div class="m-user-order-table-wrap">
+              <table class="m-user-table">
+                <thead>
+                  <tr>
+                    <th>标题</th>
+                    <th>所属栏目</th>
+                    <th>状态</th>
+                    <th>时间</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {foreach $lists as $v}
+                  <tr>
+                    <td>
+                      <a href="{$v['url']}" target="_blank" class="m-table-goods-name">{$v['title']}</a>
+                    </td>
+                    <td><span class="m-badge-pill">{$v['class_name']}</span></td>
+                    <td>
+                      {if($v['isshow']==1)}
+                      <span class="m-status-badge status-success">已通过</span>
+                      {else}
+                      <span class="m-status-badge status-warning">审核中</span>
+                      {/if}
+                    </td>
+                    <td class="text-muted">{fun date('Y-m-d H:i', $v['addtime'])}</td>
+                    <td>
+                      <a href="/user/release?id={$v['id']}" class="m-btn m-btn-outline m-btn-xs">编辑</a>
+                    </td>
+                  </tr>
+                  {/foreach}
+                </tbody>
+              </table>
+            </div>
+            {else}
+            <div class="m-empty-state">
+              <p>暂无任何投稿记录</p>
+              <a href="/user/release" class="m-btn m-btn-primary m-btn-sm">立即投稿</a>
+            </div>
+            {/if}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+{include="footer"}
