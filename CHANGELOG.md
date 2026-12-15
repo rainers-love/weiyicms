@@ -2,6 +2,11 @@
 
 本项目遵循 [Semantic Versioning 2.0.0](https://semver.org/) 与 [Keep a Changelog](https://keepachangelog.com/) 规范。
 
+## [2.1.1] - 2026-12-15
+
+### Docs
+- docs(readme): add frontend & admin showcase screenshots and fix logo path (`8b3e66b`)
+
 ## [2.1.0] - 2026-12-15
 
 ### Added
