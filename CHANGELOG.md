@@ -2,6 +2,11 @@
 
 本项目遵循 [Semantic Versioning 2.0.0](https://semver.org/) 与 [Keep a Changelog](https://keepachangelog.com/) 规范。
 
+## [2.1.2] - 2026-12-15
+
+### Docs
+- docs(readme): expand showcase to 12 screenshots including visit statistics dashboard (`d4818a2`)
+
 ## [2.1.1] - 2026-12-15
 
 ### Docs

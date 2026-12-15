@@ -1,6 +1,6 @@
 {
   "name": "weiyicms",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "唯一CMS (WeiyiCMS) - 基于 Node.js + MySQL 的开源企业级内容管理系统（含 AI 建站助手、GEO 生成式引擎优化、字段级操作审计）",
   "main": "server.js",
   "scripts": {
