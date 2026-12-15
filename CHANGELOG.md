@@ -2,6 +2,14 @@
 
 本项目遵循 [Semantic Versioning 2.0.0](https://semver.org/) 与 [Keep a Changelog](https://keepachangelog.com/) 规范。
 
+## [2.1.0] - 2026-12-15
+
+### Added
+- feat(assets): replace legacy uploads with 16 MIT open-source SVG assets and sync SQL (`24e0516`)
+
+### Fixed
+- fix(admin): remove invalid backslash quote escape in admin index template (`7ac78f3`)
+
 ## [2.0.3] - 2026-12-15
 
 ### Fixed
