@@ -210,6 +210,31 @@ class Uploader {
     };
   }
 
+  /**
+   * 适配 multer file 对象的安全上传封装（供前台 /common/uploads 等路由调用）
+   */
+  static async saveUploadedFile(file, meta = {}) {
+    if (!file || !Buffer.isBuffer(file.buffer)) {
+      return { ok: false, error: '无效的上传文件' };
+    }
+    const funcs = require('../conf/functions');
+    const webconf = funcs.webConfSync ? funcs.webConfSync() : {};
+    const allowExts = String(webconf.fileType || 'png|jpg|jpeg|gif|bmp|webp|zip|rar|doc|docx|xls|xlsx|pdf|txt')
+      .toLowerCase()
+      .split(/[|,]/)
+      .map((s) => s.trim().replace(/^\./, ''))
+      .filter(Boolean);
+    const maxKb = parseInt(webconf.fileSize || 0, 10);
+    if (maxKb > 0 && (file.size / 1024) > maxKb) {
+      return { ok: false, error: '文件大小超过网站限制' };
+    }
+    const res = await Uploader.saveUploadedBuffer(file.buffer, file.originalname, allowExts, meta);
+    if (res.code !== 0) {
+      return { ok: false, error: res.msg || '文件校验未通过' };
+    }
+    return { ok: true, url: res.url, title: res.title, size: res.size };
+  }
+
   static async saveScrawlBase64(base64Data, meta = {}) {
     const raw = String(base64Data || '').replace(/^data:image\/\w+;base64,/, '');
     if (!raw) return { state: '涂鸦数据为空' };

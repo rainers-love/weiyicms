@@ -177,51 +177,55 @@ function registerRoutes(router) {
     }
   });
 
-  router.all(['/comment/getlist', '/comment/getlist.html'], async (req, res) => {
-    const ctrl = new BaseController(req, res, { controller: 'Comment', action: 'getlist' });
-    const aid = ctrl.frparam('aid', 6, 0);
-    const tid = ctrl.frparam('tid', 6, 0);
-    const pageNum = Math.max(1, ctrl.frparam('page', 6, 1));
-    const limit = Math.max(1, ctrl.frparam('limit', 6, 10));
+  router.all(['/comment/getlist', '/comment/getlist.html'], async (req, res, next) => {
+    try {
+      const ctrl = new BaseController(req, res, { controller: 'Comment', action: 'getlist' });
+      const aid = ctrl.frparam('aid', 6, 0);
+      const tid = ctrl.frparam('tid', 6, 0);
+      const pageNum = Math.max(1, ctrl.frparam('page', 6, 1));
+      const limit = Math.min(100, Math.max(1, ctrl.frparam('limit', 6, 10)));
 
-    let where = `isshow=1 AND aid=${aid}`;
-    if (tid > 0) {
-      where += ` AND tid=${tid}`;
-    }
-
-    const pager = new Page('comment');
-    const rows = await pager
-      .where(where)
-      .orderby('id desc')
-      .limit(limit)
-      .page(pageNum)
-      .go();
-
-    const userIds = [...new Set(rows.map(r => r.userid).filter(u => u > 0))];
-    let userMap = {};
-    if (userIds.length > 0) {
-      const users = await M('member').where(`id in (${userIds.join(',')})`).field('id,username,litpic').select();
-      for (const u of users) {
-        userMap[u.id] = u;
+      const whereObj = { isshow: 1, aid };
+      if (tid > 0) {
+        whereObj.tid = tid;
       }
-    }
-    const data = rows.map(r => {
-      const u = userMap[r.userid] || {};
-      return {
-        ...r,
-        username: u.username || (r.userid === 0 ? '访客' : `用户${r.userid}`),
-        litpic: u.litpic || '/static/modern/images/default-avatar.svg',
-        format_time: funcs.date('Y-m-d H:i', r.addtime)
-      };
-    });
 
-    return ctrl.JsonReturn({
-      code: 0,
-      data,
-      sum: pager.sum,
-      allpage: pager.allpage,
-      page: pageNum
-    });
+      const pager = new Page('comment');
+      const rows = await pager
+        .where(whereObj)
+        .orderby('id desc')
+        .limit(limit)
+        .page(pageNum)
+        .go();
+
+      const userIds = [...new Set(rows.map((r) => parseInt(r.userid, 10)).filter((u) => u > 0))];
+      const userMap = {};
+      if (userIds.length > 0) {
+        const users = await M('member').findAll({ id: ['in', userIds] }, null, 'id,username,litpic');
+        for (const u of users) {
+          userMap[u.id] = u;
+        }
+      }
+      const data = rows.map((r) => {
+        const u = userMap[r.userid] || {};
+        return {
+          ...r,
+          username: u.username || (r.userid === 0 ? '访客' : `用户${r.userid}`),
+          litpic: u.litpic || '/static/modern/images/default-avatar.svg',
+          format_time: funcs.date('Y-m-d H:i', r.addtime)
+        };
+      });
+
+      return ctrl.JsonReturn({
+        code: 0,
+        data,
+        sum: pager.sum,
+        allpage: pager.allpage,
+        page: pageNum
+      });
+    } catch (e) {
+      next(e);
+    }
   });
 
   // =========================================================================
