@@ -39,6 +39,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-root_password_123}
       ADMIN_PATH: ${ADMIN_PATH:-manage}
       ALLOW_ADMIN_ALIAS: ${ALLOW_ADMIN_ALIAS:-false}
+      ADMIN_IP_WHITELIST: ${ADMIN_IP_WHITELIST:-}
+      ADMIN_IP_DENY_STATUS: ${ADMIN_IP_DENY_STATUS:-403}
       TRUST_PROXY: 1
     volumes:
       - ./static/upload:/app/static/upload

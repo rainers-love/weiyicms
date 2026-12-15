@@ -42,6 +42,19 @@ server {
         access_log off;
     }
 
+    # 可选：Nginx 网关层限制后台入口 IP 白名单（取消注释并替换为你的公网/办公网段 IP）
+    # location ^~ /manage {
+    #     allow 127.0.0.1;
+    #     allow 192.168.1.0/24;
+    #     allow 123.45.67.89;
+    #     deny all;
+    #     proxy_pass http://127.0.0.1:3000;
+    #     proxy_set_header Host $host;
+    #     proxy_set_header X-Real-IP $remote_addr;
+    #     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    #     proxy_set_header X-Forwarded-Proto $scheme;
+    # }
+
     # 反向代理至 Node.js 服务 (PM2 监听端口 3000)
     location / {
         proxy_pass http://127.0.0.1:3000;

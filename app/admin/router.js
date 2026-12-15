@@ -32,6 +32,7 @@ const multer = require('multer');
 const config = require('../../conf/config');
 const BaseController = require('../../core/controller');
 const funcs = require('../../conf/functions');
+const IpWhitelist = require('../../extend/IpWhitelist');
 
 // 导入各业务域控制器
 const loginCtrl = require('./controllers/login');
@@ -136,6 +137,37 @@ async function dispatchAdmin(req, res, next) {
     });
 
     await funcs.refreshRuntimeStore();
+
+    // 0. 后台访问 IP 白名单拦截（支持环境变量 ADMIN_IP_WHITELIST 与系统配置 admin_ip_whitelist 合并生效）
+    const webconf = funcs.webConfSync ? funcs.webConfSync() : {};
+    const mergedWhitelist = [
+      ...IpWhitelist.parseRules(config.admin_ip_whitelist),
+      ...IpWhitelist.parseRules(webconf.admin_ip_whitelist)
+    ];
+    if (mergedWhitelist.length > 0) {
+      const ipCheck = IpWhitelist.check(req, mergedWhitelist);
+      if (!ipCheck.allowed) {
+        const denyStatus = config.admin_ip_deny_status === 404 ? 404 : 403;
+        console.warn(`[WeiyiCMS Security] 拦截非白名单 IP 访问后台: ${ipCheck.ip || 'unknown'} -> ${req.originalUrl}`);
+        if (ctrl.isAjax) {
+          return res.status(denyStatus).json({
+            code: 1,
+            status: 0,
+            msg: denyStatus === 404 ? 'Not Found' : '当前 IP 未在后台允许白名单内，访问已被拒绝'
+          });
+        }
+        if (denyStatus === 404) {
+          return res.status(404).type('html').send('<!DOCTYPE html><html><head><meta charset="utf-8"><title>404 Not Found</title></head><body style="font-family:sans-serif;padding:48px;text-align:center;"><h2>404 Not Found</h2></body></html>');
+        }
+        return res.status(403).type('html').send(`<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>403 Forbidden - 访问受限</title></head>
+<body style="font-family:sans-serif;padding:48px;text-align:center;color:#334155;">
+  <h2>403 访问受限</h2>
+  <p>当前客户端 IP（<code>${ipCheck.ip || 'unknown'}</code>）未在后台允许白名单内。</p>
+  <p><a href="/" style="color:#4f46e5;">返回首页</a></p>
+</body></html>`);
+      }
+    }
 
     // 1. 免登录公开接口：登录认证与密码强度检测
     if (controller === 'Login') {

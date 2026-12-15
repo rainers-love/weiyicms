@@ -38,6 +38,13 @@ module.exports = {
   admin_path: process.env.ADMIN_PATH || 'manage',
   // 是否保留 /admin 快捷别名访问（生产环境建议设置 ALLOW_ADMIN_ALIAS=false）
   allow_admin_alias: process.env.ALLOW_ADMIN_ALIAS !== undefined ? process.env.ALLOW_ADMIN_ALIAS === 'true' : true,
+  // 后台访问 IP 白名单（留空表示不限制；支持单 IP、CIDR 网段如 192.168.1.0/24、通配符如 192.168.1.*，多个用逗号分隔）
+  admin_ip_whitelist: (process.env.ADMIN_IP_WHITELIST || '')
+    .split(/[\s,;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean),
+  // 非白名单 IP 访问后台时的响应状态码（默认 403；设为 404 可隐藏后台入口存在）
+  admin_ip_deny_status: parseInt(process.env.ADMIN_IP_DENY_STATUS || '403', 10) === 404 ? 404 : 403,
   File_TXT: '.html',
   File_TXT_HIDE: false,
   CLASS_HIDE_SLASH: false,
