@@ -65,8 +65,8 @@ class LoginGuard {
   static clear(sceneOrIp, username = null) {
     const user = username || sceneOrIp;
     const ip = username ? funcs.GetIP() : sceneOrIp;
-    for (const testIp of [ip, '127.0.0.1', '::1', '::ffff:127.0.0.1']) {
-      setCache('login_guard_ip_' + LoginGuard.md5(testIp), null);
+    if (ip) {
+      setCache('login_guard_ip_' + LoginGuard.md5(ip), null);
     }
     if (user) {
       setCache('login_guard_user_' + LoginGuard.md5(String(user || '').toLowerCase()), null);
