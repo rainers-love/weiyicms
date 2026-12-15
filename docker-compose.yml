@@ -6,14 +6,19 @@ services:
     container_name: weiyicms-mysql
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: root_password_123
-      MYSQL_DATABASE: weiyicms
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root_password_123}
+      MYSQL_DATABASE: ${DB_NAME:-weiyicms}
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./sql/weiyicms_latest.sql:/docker-entrypoint-initdb.d/init.sql
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   weiyicms-app:
     build: .
@@ -22,12 +27,26 @@ services:
     ports:
       - "3000:3000"
     depends_on:
-      - weiyicms-mysql
+      weiyicms-mysql:
+        condition: service_healthy
     environment:
       NODE_ENV: production
       PORT: 3000
+      DB_HOST: weiyicms-mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-weiyicms}
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-root_password_123}
+      ADMIN_PATH: ${ADMIN_PATH:-manage}
+      ALLOW_ADMIN_ALIAS: ${ALLOW_ADMIN_ALIAS:-false}
+      TRUST_PROXY: 1
     volumes:
       - ./static/upload:/app/static/upload
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
 volumes:
   mysql_data:

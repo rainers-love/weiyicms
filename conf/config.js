@@ -30,11 +30,14 @@ module.exports = {
     expire: 1800
   },
 
-  APP_DEBUG: false,
+  APP_DEBUG: process.env.APP_DEBUG === 'true',
+  debug: process.env.APP_DEBUG === 'true',
+  // 反向代理信任层数（Nginx 反代部署建议为 1，以便准确获取客户端真实 IP）
+  trustProxy: process.env.TRUST_PROXY !== undefined ? parseInt(process.env.TRUST_PROXY, 10) || 0 : 1,
   // 后台安全入口配置：可自定义为任意路径（如 'manage'、'admin_sec'、'weiyi-admin' 等），杜绝 /admin 弱入口爆破
   admin_path: process.env.ADMIN_PATH || 'manage',
-  // 是否保留 /admin 快捷别名访问
-  allow_admin_alias: true,
+  // 是否保留 /admin 快捷别名访问（生产环境建议设置 ALLOW_ADMIN_ALIAS=false）
+  allow_admin_alias: process.env.ALLOW_ADMIN_ALIAS !== undefined ? process.env.ALLOW_ADMIN_ALIAS === 'true' : true,
   File_TXT: '.html',
   File_TXT_HIDE: false,
   CLASS_HIDE_SLASH: false,
