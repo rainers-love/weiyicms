@@ -27,19 +27,35 @@
 
 ---
 
-## 🖼️ 系统实机界面预览
+## 🖼️ 系统实机界面预览（12 张全链路实拍）
 
-### 前台站点（Modern Cyber & Bento 深色主题）
+### 1. 前台站点与会员体系（Modern Cyber & Bento 深色主题）
 
-| 前台科技感首页（Hero + 导航 + 核心指标） | 产品 / 模板详情页（开源矢量封面 + 购车结算） |
+| 前台科技感首页（Hero + 导航 + 核心指标） | 热门模板与解决方案卡片网格（全开源矢量封面） |
 | :---: | :---: |
-| ![前台首页](./docs/screenshots/home-hero.png) | ![产品详情页](./docs/screenshots/product-detail.png) |
+| ![前台首页](./docs/screenshots/home-hero.png) | ![热门模板网格](./docs/screenshots/home-templates.png) |
 
-### 后台管理系统（现代 Bento 仪表盘 + GEO 控制台）
-
-| 后台控制台概览（全站统计 + 运行环境监控） | GEO 生成式引擎优化控制台（`llms.txt` + AI 友好度检测） |
+| 产品 / 模板中心列表页（多维筛选与栅格） | 产品详情与轻商城结算页（步进加购 + 立即购买） |
 | :---: | :---: |
-| ![后台控制台](./docs/screenshots/admin-dashboard.png) | ![GEO 控制台](./docs/screenshots/admin-geo.png) |
+| ![产品列表页](./docs/screenshots/product-list.png) | ![产品详情页](./docs/screenshots/product-detail.png) |
+
+| 技术文章详情与知识库阅读页 | 现代化会员登录与认证中心 |
+| :---: | :---: |
+| ![文章详情页](./docs/screenshots/article-detail.png) | ![会员登录页](./docs/screenshots/user-login.png) |
+
+### 2. 后台管理系统、访问统计与 AI/GEO 运维
+
+| 后台控制台概览（全站统计 + Node.js 环境监控） | 访问统计大盘（PV/蜘蛛 KPI + 访问趋势图 + 栏目排行） |
+| :---: | :---: |
+| ![后台控制台](./docs/screenshots/admin-dashboard.png) | ![访问统计大盘](./docs/screenshots/admin-visit.png) |
+
+| GEO 生成式引擎优化控制台（`llms.txt` + AI 检测） | 多级栏目管理与自定义路由结构 |
+| :---: | :---: |
+| ![GEO 控制台](./docs/screenshots/admin-geo.png) | ![栏目管理](./docs/screenshots/admin-classtype.png) |
+
+| 系统设置与全局参数配置 | 字段级后台安全操作审计日志 |
+| :---: | :---: |
+| ![系统设置](./docs/screenshots/admin-sysconfig.png) | ![操作审计日志](./docs/screenshots/admin-logs.png) |
 
 > 本项目内置的静态示例封面、Banner、Logo 与默认头像均为 100% 原创 **MIT / CC0 开源矢量 SVG 素材**，详见 [`static/upload/opensource/README.md`](./static/upload/opensource/README.md)。
 
