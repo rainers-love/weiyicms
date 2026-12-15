@@ -70,9 +70,23 @@ class WeiyiView {
       }
     }
 
+    const allowedRoots = [path.resolve(tplRoot)];
+    if (!this.isAdmin && path.basename(tplRoot) !== 'cms') {
+      allowedRoots.push(path.resolve(config.paths.homeTplBase, 'cms'));
+    }
+
+    const isInsideAllowedRoot = (targetPath) => {
+      const resolved = path.resolve(targetPath);
+      return allowedRoots.some((root) => {
+        const rel = path.relative(root, resolved);
+        return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+      });
+    };
+
     for (const c of candidates) {
+      if (!isInsideAllowedRoot(c)) continue;
       if (fs.existsSync(c) && fs.statSync(c).isFile()) {
-        return c;
+        return path.resolve(c);
       }
     }
     return null;

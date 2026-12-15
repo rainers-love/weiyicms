@@ -105,7 +105,11 @@ function parseExtraPathParams(extraPath, req) {
     const k = parts[i];
     const v = parts[i + 1];
     if (k && v !== undefined && req.query[k] === undefined) {
-      req.query[k] = decodeURIComponent(v);
+      try {
+        req.query[k] = decodeURIComponent(v);
+      } catch (e) {
+        req.query[k] = v;
+      }
     }
   }
 }

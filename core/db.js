@@ -73,26 +73,28 @@ class Model {
       const params = [];
       for (const [k, v] of Object.entries(where)) {
         if (v === undefined) continue;
+        const safeKey = String(k).replace(/[^a-zA-Z0-9_]/g, '');
+        if (!safeKey) continue;
         if (v === null) {
-          parts.push(`\`${k}\` IS NULL`);
+          parts.push(`\`${safeKey}\` IS NULL`);
         } else if (Array.isArray(v)) {
           const op = String(v[0] || '').toLowerCase();
           if (op === 'in' && Array.isArray(v[1])) {
             if (v[1].length === 0) {
               parts.push('1=0');
             } else {
-              parts.push(`\`${k}\` IN (${v[1].map(() => '?').join(',')})`);
+              parts.push(`\`${safeKey}\` IN (${v[1].map(() => '?').join(',')})`);
               params.push(...v[1]);
             }
           } else if (['>', '<', '>=', '<=', '!=', '<>', 'like'].includes(op)) {
-            parts.push(`\`${k}\` ${op.toUpperCase()} ?`);
+            parts.push(`\`${safeKey}\` ${op.toUpperCase()} ?`);
             params.push(v[1]);
           } else {
-            parts.push(`\`${k}\` = ?`);
+            parts.push(`\`${safeKey}\` = ?`);
             params.push(v[0]);
           }
         } else {
-          parts.push(`\`${k}\` = ?`);
+          parts.push(`\`${safeKey}\` = ?`);
           params.push(v);
         }
       }
@@ -120,6 +122,8 @@ class Model {
     } catch (err) {
       if (config.APP_DEBUG) {
         console.error('[DB findAll Error]', sql, params, err.message);
+      } else {
+        console.error('[DB findAll Error]', this.table, err.code || err.message);
       }
       return [];
     }
@@ -144,6 +148,7 @@ class Model {
       const [rows] = await pool.query(sql, params);
       return rows && rows[0] ? parseInt(rows[0].total, 10) || 0 : 0;
     } catch (err) {
+      console.error('[DB getCount Error]', this.table, err.code || err.message);
       return 0;
     }
   }
@@ -156,6 +161,7 @@ class Model {
       const [rows] = await pool.query(sql, params);
       return rows && rows[0] && rows[0].total !== null ? Number(rows[0].total) : 0;
     } catch (err) {
+      console.error('[DB getSum Error]', this.table, err.code || err.message);
       return 0;
     }
   }
