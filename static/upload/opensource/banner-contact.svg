@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
+  <defs>
+    <linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d1a"/>
+      <stop offset="100%" stop-color="#131c31"/>
+    </linearGradient>
+    <linearGradient id="cline" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" fill="url(#cbg)"/>
+  <circle cx="980" cy="160" r="180" fill="#6366f1" fill-opacity="0.14"/>
+  <circle cx="1060" cy="120" r="110" fill="#06b6d4" fill-opacity="0.14"/>
+  <rect x="90" y="96" width="64" height="5" rx="2.5" fill="url(#cline)"/>
+  <text x="90" y="152" fill="#f8fafc" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="40" font-weight="700">联系我们 · Contact Us</text>
+  <text x="90" y="196" fill="#94a3b8" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">企业数字化官网建设 · Node.js 定制开发 · GEO 生成式引擎优化支持</text>
+</svg>

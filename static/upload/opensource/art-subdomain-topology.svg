@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg_a4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d1a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="g_a4" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <radialGradient id="glow_a4" cx="80%" cy="15%" r="55%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg_a4)"/>
+  <rect width="800" height="500" fill="url(#glow_a4)"/>
+  <g opacity="0.12" stroke="#94a3b8" stroke-width="1">
+    <path d="M0 100 H800 M0 200 H800 M0 300 H800 M0 400 H800 M160 0 V500 M320 0 V500 M480 0 V500 M640 0 V500"/>
+  </g>
+  
+      <rect x="76" y="136" width="648" height="270" rx="16" fill="#0f172a" stroke="#334155"/>
+      <line x1="210" y1="220" x2="400" y2="270" stroke="#3b82f6" stroke-width="2.5" stroke-opacity="0.6"/>
+      <line x1="400" y1="270" x2="590" y2="200" stroke="#22d3ee" stroke-width="2.5" stroke-opacity="0.6"/>
+      <line x1="400" y1="270" x2="560" y2="340" stroke="#3b82f6" stroke-width="2.5" stroke-opacity="0.6"/>
+      <line x1="210" y1="220" x2="260" y2="340" stroke="#22d3ee" stroke-width="2.5" stroke-opacity="0.6"/>
+      <circle cx="400" cy="270" r="36" fill="url(#g_a4)" fill-opacity="0.25" stroke="#3b82f6" stroke-width="2.5"/>
+      <circle cx="210" cy="220" r="22" fill="#1e293b" stroke="#22d3ee" stroke-width="2"/>
+      <circle cx="590" cy="200" r="26" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+      <circle cx="560" cy="340" r="20" fill="#1e293b" stroke="#22d3ee" stroke-width="2"/>
+      <circle cx="260" cy="340" r="18" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+    
+  <rect x="76" y="48" width="160" height="28" rx="14" fill="#3b82f6" fill-opacity="0.18" stroke="#3b82f6" stroke-opacity="0.5"/>
+  <text x="156" y="67" text-anchor="middle" fill="#22d3ee" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="600">TOPOLOGY</text>
+  <text x="76" y="110" fill="#f8fafc" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="24" font-weight="700">多站点子域名路由与拓扑策略</text>
+  <text x="76" y="458" fill="#94a3b8" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="14">WeiyiCMS Tech Guide · MIT Open Source Asset</text>
+</svg>

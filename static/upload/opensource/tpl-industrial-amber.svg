@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg_p3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d1a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="g_p3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+    <radialGradient id="glow_p3" cx="80%" cy="15%" r="55%">
+      <stop offset="0%" stop-color="#eab308" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#eab308" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg_p3)"/>
+  <rect width="800" height="500" fill="url(#glow_p3)"/>
+  <g opacity="0.12" stroke="#94a3b8" stroke-width="1">
+    <path d="M0 100 H800 M0 200 H800 M0 300 H800 M0 400 H800 M160 0 V500 M320 0 V500 M480 0 V500 M640 0 V500"/>
+  </g>
+  
+      <rect x="76" y="136" width="420" height="270" rx="16" fill="#0f172a" stroke="#334155"/>
+      <rect x="104" y="168" width="260" height="16" rx="8" fill="url(#g_p3)"/>
+      <rect x="104" y="200" width="350" height="10" rx="5" fill="#334155"/>
+      <rect x="104" y="222" width="300" height="10" rx="5" fill="#334155"/>
+      <rect x="104" y="258" width="170" height="118" rx="12" fill="#1e293b"/>
+      <rect x="292" y="258" width="170" height="118" rx="12" fill="#1e293b"/>
+      <rect x="536" y="118" width="188" height="304" rx="28" fill="#0f172a" stroke="#eab308" stroke-width="2"/>
+      <rect x="598" y="132" width="64" height="6" rx="3" fill="#334155"/>
+      <rect x="556" y="156" width="148" height="82" rx="12" fill="url(#g_p3)" fill-opacity="0.25"/>
+      <rect x="556" y="254" width="148" height="58" rx="10" fill="#1e293b"/>
+      <rect x="556" y="326" width="148" height="72" rx="10" fill="#1e293b"/>
+    
+  <rect x="76" y="48" width="160" height="28" rx="14" fill="#eab308" fill-opacity="0.18" stroke="#eab308" stroke-opacity="0.5"/>
+  <text x="156" y="67" text-anchor="middle" fill="#fde047" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="600">INDUSTRIAL</text>
+  <text x="76" y="110" fill="#f8fafc" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="24" font-weight="700">工业机电与智能制造展示模板</text>
+  <text x="76" y="458" fill="#94a3b8" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="14">WeiyiCMS Open Template · MIT Open Source Asset</text>
+</svg>
