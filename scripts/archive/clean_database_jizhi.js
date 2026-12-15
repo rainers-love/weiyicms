@@ -2,8 +2,8 @@
 /**
  * 全面清理并替换数据库中的遗留 jizhicms / 极致 相关内容
  */
-const { pool, DB_PREFIX } = require('../core/db');
-const funcs = require('../conf/functions');
+const { pool, DB_PREFIX } = require('../../core/db');
+const funcs = require('../../conf/functions');
 
 async function main() {
   console.log('=== 开始全面清理数据库中的 jizhicms / 极致 相关信息 ===');

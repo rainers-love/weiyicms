@@ -1,4 +1,4 @@
-const { pool } = require('../core/db');
+const { pool } = require('../../core/db');
 
 async function main() {
   const [tables] = await pool.query('SHOW TABLES');

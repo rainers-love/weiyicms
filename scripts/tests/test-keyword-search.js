@@ -1,5 +1,5 @@
 const mysql = require('mysql2/promise');
-const config = require('../conf/config');
+const config = require('../../conf/config');
 
 function stripTags(html = '') {
   return String(html || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();

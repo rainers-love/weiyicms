@@ -1,4 +1,4 @@
-const { pool } = require('../core/db');
+const { pool } = require('../../core/db');
 
 async function inspectTables() {
   const [links] = await pool.query("SELECT id, title, url FROM jz_links WHERE title LIKE '%极致%' OR url LIKE '%jizhi%'");

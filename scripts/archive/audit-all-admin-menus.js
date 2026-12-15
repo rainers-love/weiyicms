@@ -1,5 +1,5 @@
 const http = require('http');
-const { M } = require('../core/db');
+const { M } = require('../../core/db');
 
 function request(options, postData = null) {
   return new Promise((resolve, reject) => {

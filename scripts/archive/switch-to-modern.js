@@ -1,5 +1,5 @@
 const mysql = require('mysql2/promise');
-const config = require('../conf/config');
+const config = require('../../conf/config');
 
 (async () => {
   const conn = await mysql.createConnection(config.db);

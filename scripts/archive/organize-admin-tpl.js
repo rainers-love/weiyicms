@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const tplDir = path.resolve(__dirname, '../app/admin/t/tpl');
+const tplDir = path.resolve(__dirname, '../../app/admin/t/tpl');
 
 const categories = {
   content: [

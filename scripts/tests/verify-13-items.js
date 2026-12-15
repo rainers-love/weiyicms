@@ -1,7 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const config = require('../conf/config');
+const config = require('../../conf/config');
 
 function request(options, postData) {
   return new Promise((resolve, reject) => {

@@ -1,4 +1,4 @@
-const { pool } = require('../core/db');
+const { pool } = require('../../core/db');
 
 async function cleanJizhi() {
   console.log('Cleaning jizhi / 极致 references from database...');

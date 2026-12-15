@@ -1,4 +1,4 @@
-const { M } = require('../core/db');
+const { M } = require('../../core/db');
 
 async function run() {
   const rulers = await M('ruler').findAll("name LIKE '%插件%' OR fc LIKE '%Plugins%'");

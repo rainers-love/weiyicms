@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-const { M } = require('../core/db');
-const funcs = require('../conf/functions');
+const { M } = require('../../core/db');
+const funcs = require('../../conf/functions');
 
 async function removePluginsFeature() {
   console.log('=== 开始删除插件列表功能 ===');
@@ -68,12 +68,12 @@ async function removePluginsFeature() {
   console.log('[OK] 已从 jz_ruler 删除插件管理相关权限节点');
 
   // 3. 归档插件相关模板文件
-  const backupDir = path.resolve(__dirname, '../backup/plugins_backup');
+  const backupDir = path.resolve(__dirname, '../../backup/plugins_backup');
   if (!fs.existsSync(backupDir)) {
     fs.mkdirSync(backupDir, { recursive: true });
   }
 
-  const tplExtDir = path.resolve(__dirname, '../app/admin/t/tpl/extension');
+  const tplExtDir = path.resolve(__dirname, '../../app/admin/t/tpl/extension');
   const pluginFiles = [
     'plugins-list.html',
     'plugins-add.html',

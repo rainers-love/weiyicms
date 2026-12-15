@@ -1,4 +1,4 @@
-const { M } = require('../core/db');
+const { M } = require('../../core/db');
 (async () => {
   const ctype = await M('ctype').findAll();
   console.log('jz_ctype:', ctype.map(c => ({ id: c.id, title: c.title, action: c.action })));

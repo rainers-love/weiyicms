@@ -1,7 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const config = require('../conf/config');
+const config = require('../../conf/config');
 
 (async () => {
   const vercodeRes = await new Promise(r => http.get('http://127.0.0.1:3000/manage/Login/vercode.html', r));

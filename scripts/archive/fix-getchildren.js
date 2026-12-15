@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const targetFile = path.resolve(__dirname, '../app/admin/t/tpl/content/classtype-list.html');
+const targetFile = path.resolve(__dirname, '../../app/admin/t/tpl/content/classtype-list.html');
 let s = fs.readFileSync(targetFile, 'utf8');
 
 const oldFuncRegex = /function\s+getchildren\s*\([^)]*\)\s*\{[\s\S]*?\n\t\}\s*(?=\/\*)/;

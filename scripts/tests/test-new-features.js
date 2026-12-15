@@ -169,7 +169,7 @@ function req(options, data) {
   const parsedAddField = JSON.parse(addFieldRes.body);
   if (parsedAddField.id) {
     // Verify MySQL table column was created
-    const { M } = require('../core/db');
+    const { M } = require('../../core/db');
     const cols = await M().runSql("SHOW COLUMNS FROM `jz_classtype` LIKE 'test_banner'");
     console.log('Physical column in jz_classtype exists:', cols.length > 0);
 

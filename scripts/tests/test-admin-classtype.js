@@ -1,12 +1,12 @@
 const http = require('http');
 
 async function testAdminClasstype() {
-  const { M } = require('../core/db');
+  const { M } = require('../../core/db');
   const admin = await M('level').find({ id: 1 });
   console.log('Admin found:', admin.name, 'id:', admin.id);
 
-  const BaseController = require('../core/controller');
-  const classtypeCtrl = require('../app/admin/controllers/classtype');
+  const BaseController = require('../../core/controller');
+  const classtypeCtrl = require('../../app/admin/controllers/classtype');
   
   let output = '';
   const mockReq = {

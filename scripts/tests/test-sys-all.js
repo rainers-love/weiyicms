@@ -1,7 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const config = require('../conf/config');
+const config = require('../../conf/config');
 
 function request(options, postData) {
   return new Promise((resolve, reject) => {
@@ -63,7 +63,7 @@ async function run() {
   console.log('Save status:', saveRes.statusCode);
   console.log('Save body:', saveRes.body);
 
-  const { M } = require('../core/db');
+  const { M } = require('../../core/db');
   const updatedRow = await M('sysconfig').find({ field: 'web_name' });
   console.log('Database updated successfully?', updatedRow.data === testTitle, `(value: ${updatedRow.data})`);
 

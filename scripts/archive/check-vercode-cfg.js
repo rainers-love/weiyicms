@@ -1,4 +1,4 @@
-const { M } = require('../core/db');
+const { M } = require('../../core/db');
 
 async function run() {
   const cfg = await M('sysconfig').findAll("field LIKE '%code%' OR field LIKE '%vercode%'");
