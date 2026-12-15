@@ -2,6 +2,14 @@
 
 本项目遵循 [Semantic Versioning 2.0.0](https://semver.org/) 与 [Keep a Changelog](https://keepachangelog.com/) 规范。
 
+## [2.0.2] - 2026-12-15
+
+### Fixed
+- fix(upload): enforce Uploader security checks and async writes in Common uploads (`396963e`)
+
+### Other
+- chore(scripts): organize scripts into root, tests/, and archive/ with README (`9b63457`)
+
 ## [2.0.1] - 2026-12-15
 
 ### Added
