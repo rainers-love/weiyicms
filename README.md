@@ -1,7 +1,7 @@
 # 唯一CMS (WeiyiCMS) - 新一代高性能 Node.js 企业级智能建站系统
 
 <p align="center">
-  <img src="./static/modern/images/logo.png" alt="WeiyiCMS Logo" width="120" onerror="this.style.display='none'"/>
+  <img src="./static/upload/opensource/brand-logo.svg" alt="WeiyiCMS Logo" width="220" />
 </p>
 
 <p align="center">
@@ -24,6 +24,24 @@
 **唯一CMS (WeiyiCMS)** 是一套彻底摒弃传统 PHP 运行机制、使用 **100% 纯 Node.js (Express + MySQL + WeiyiView)** 原生打造的企业级开源建站系统。
 
 系统针对企业数字化官网、行业解决方案展示、知识库发布以及在线轻商城等场景深度研发，具备**毫秒级极速响应、高并发事件驱动、自适应 Cyber/Bento 现代化设计规范、金融级原子支付闭环以及 AI/GEO 友好支持**等核心优势。
+
+---
+
+## 🖼️ 系统实机界面预览
+
+### 前台站点（Modern Cyber & Bento 深色主题）
+
+| 前台科技感首页（Hero + 导航 + 核心指标） | 产品 / 模板详情页（开源矢量封面 + 购车结算） |
+| :---: | :---: |
+| ![前台首页](./docs/screenshots/home-hero.png) | ![产品详情页](./docs/screenshots/product-detail.png) |
+
+### 后台管理系统（现代 Bento 仪表盘 + GEO 控制台）
+
+| 后台控制台概览（全站统计 + 运行环境监控） | GEO 生成式引擎优化控制台（`llms.txt` + AI 友好度检测） |
+| :---: | :---: |
+| ![后台控制台](./docs/screenshots/admin-dashboard.png) | ![GEO 控制台](./docs/screenshots/admin-geo.png) |
+
+> 本项目内置的静态示例封面、Banner、Logo 与默认头像均为 100% 原创 **MIT / CC0 开源矢量 SVG 素材**，详见 [`static/upload/opensource/README.md`](./static/upload/opensource/README.md)。
 
 ---
 
