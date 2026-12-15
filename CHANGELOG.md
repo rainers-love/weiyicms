@@ -2,6 +2,11 @@
 
 本项目遵循 [Semantic Versioning 2.0.0](https://semver.org/) 与 [Keep a Changelog](https://keepachangelog.com/) 规范。
 
+## [2.2.0] - 2026-12-15
+
+### Added
+- feat(security): add admin IP whitelist middleware with CIDR and wildcard support (`1b77a6f`)
+
 ## [2.1.3] - 2026-12-15
 
 ### Fixed
