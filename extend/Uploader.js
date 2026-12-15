@@ -141,6 +141,7 @@ class Uploader {
     if (buffer[0] === 0x42 && buffer[1] === 0x4d) return true;
     // WEBP: RIFF....WEBP
     if (
+      buffer.length >= 12 &&
       buffer[0] === 0x52 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x46 &&
       buffer[8] === 0x57 && buffer[9] === 0x45 && buffer[10] === 0x42 && buffer[11] === 0x50
     ) {
@@ -183,7 +184,7 @@ class Uploader {
     }
 
     const target = Uploader.getSaveTarget(ext);
-    fs.writeFileSync(target.absPath, buffer);
+    await fs.promises.writeFile(target.absPath, buffer);
 
     try {
       await M('pictures').withoutLog().add({
