@@ -2,6 +2,14 @@
 
 本项目遵循 [Semantic Versioning 2.0.0](https://semver.org/) 与 [Keep a Changelog](https://keepachangelog.com/) 规范。
 
+## [2.0.3] - 2026-12-15
+
+### Fixed
+- fix(interactive): implement Uploader.saveUploadedFile and parameterize comment list query (`11de5c2`)
+
+### Changed
+- perf(cache): bound memory cache with async persistence and scope LoginGuard IP clearing (`239dd65`)
+
 ## [2.0.2] - 2026-12-15
 
 ### Fixed
